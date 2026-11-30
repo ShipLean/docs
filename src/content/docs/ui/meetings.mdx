@@ -5,7 +5,7 @@ sidebar:
   order: 26.7
 ---
 
-A meeting is a project-level record: a title, a start time, and optionally a duration, a source, a transcript, a summary, attendees, attachments and links to work items. It is not a work item. It has no state, estimate, assignee, priority or sprint, and it never appears on a board, in a backlog, in sprint status, in metrics or in `find_work_to_pick_up`.
+A meeting is a project-level record: a title, a start time, and optionally a duration, a source, a transcript, a summary, attendees, attachments, a discussion, and links to work items, other meetings and web pages. It is not a work item. It has no state, estimate, assignee, priority or sprint, and it never appears on a board, in a backlog, in sprint status, in metrics or in `find_work_to_pick_up`.
 
 Most teams already transcribe their meetings. Meetings brings the transcript into the project, next to the work it explains, so you and your agents can trace a decision back to the conversation.
 
@@ -13,7 +13,7 @@ Most teams already transcribe their meetings. Meetings brings the transcript int
 
 Meetings is off by default. A project admin turns it on with the **Meetings** setting on the General tab of the project's settings. See [Project settings](/ui/project-settings/).
 
-- When it is on, a **Meetings** item appears in the project's navigation.
+- When it is on, a **Meetings** item appears in the project's side menu, after **Retrospectives**.
 - When it is off, the item is hidden. The meeting pages, the meeting tools and the generic tools (`link`, `comment`, `attach_file`, `attach_markdown`, `read_attachment` and `get_work_item`) refuse a meeting key with the error code `meetings_disabled`.
 - Turning it off does not delete anything. Existing meetings are kept and show again when you turn it back on.
 
@@ -41,15 +41,23 @@ The workflow has two stages, and each step works on its own.
 | Summary | Optional Markdown. |
 | Attendees | Members or plain text names. |
 | Attachments | Files and Markdown, as on a work item. |
-| Links | The Links section, to any work item. |
+| Links | The Links section, to work items, other meetings and web pages. |
 
 A meeting gets a key from the project's usual sequence, such as `SHIP-2400`. Opening `/items/SHIP-2400` for a meeting key takes you to the meeting page.
 
 ## The Meetings page
 
-The Meetings page lists meetings newest first, with the title, date, attendees, and the number of links and attachments. You can filter by date range and attendee, and by meetings that have no links, which is your queue of meetings still to process. Search matches words in the title and the summary. It does not search transcripts yet.
+The Meetings page lists meetings newest first, grouped by week. Each row shows the date, the title and key, a one-line summary, the attendees, the number of links and files, the length and the source. You can filter by date range and attendee. The **No links** filter shows the meetings that are not linked to any work yet, which is your queue of meetings still to process. Search matches words in the title and the summary. It does not search transcripts yet.
 
-A meeting page shows the summary, the attendees, the links, the attachments and the full transcript in a collapsible section. Anyone who can edit work items in the project can edit a meeting. Both pages work at phone width.
+There is no button to add a meeting in the app. Meetings come in through an agent, and an empty Meetings page shows a prompt you can copy and give to your agent.
+
+A meeting page has a header with the date, time, length, source and who added it. The main column has the summary, the transcript in a collapsible section, and the discussion. The side column has the attendees, links, attachments and history. On a phone the page is one column: summary, attendees, links, files, transcript, discussion, history.
+
+- **Not linked yet.** A meeting with no links shows a "Not linked to any work yet." banner with **+ Add link** and a reminder of the processing steps. It goes away when the meeting gets its first link.
+- **Transcript.** When the transcript's lines start with a time and a speaker, such as `[00:04:12] Priya:`, it shows in three columns: time, speaker and text. Speakers who aren't members are shown muted. Any other transcript shows as plain text. This changes only the display; the stored text stays exactly as uploaded.
+- **Discussion.** The comments on the meeting's key. Agents note here what they did with the meeting, for example which items they linked.
+
+Anyone who can edit work items in the project can edit a meeting. Both pages work at phone width.
 
 ## Attendees
 
@@ -60,13 +68,13 @@ Each attendee is one of two things:
 
 When a meeting is added, ShipLean tries to match each name to a project member by display name, first name or email. A name that matches exactly one member becomes that member. A name that matches none, or more than one, stays as text. ShipLean never guesses. The result of adding a meeting tells you which names matched and which did not.
 
-Later you can change a text attendee into a member, and back. The name as transcribed is always kept, so a member can be turned back into text. ShipLean does not identify speakers from audio or text. The transcription tool does that.
+Later you can change a text attendee into a member with **Match…**. It suggests the member whose surname or email matches the name, but never applies the suggestion for you; you pick the member, or choose **Keep as text**. You can also change a member back to text. The name as transcribed is always kept, so a member can be turned back into text. ShipLean does not identify speakers from audio or text. The transcription tool does that.
 
 ## Links and attachments
 
-Meetings use the same Links section and the `related` link type as work items. There is no separate Meetings panel on work items.
+Meetings use the same Links section and the `related` link type as work items.
 
-- A link shows on both sides. The meeting lists the item, and the item lists the meeting with its title and date.
+- A link shows on both sides. The meeting lists the item. The item lists its meetings in a **Meetings** group in its Links section, newest first, with the date; hover a title to see the meeting's summary.
 - A meeting can link to any work item type and to other meetings, for example a follow-up call.
 - A link to an outside URL, such as the Teams recording, works as it does on a work item.
 
@@ -78,7 +86,8 @@ You can edit the transcript and the summary, mainly to remove something that sho
 
 - The old text is not kept anywhere in ShipLean: not in the history, not in anything derived from the transcript. It cannot be recovered.
 - The history records that the transcript was edited, by whom and when. It does not record what changed.
-- The app asks you to confirm first with "This can't be undone. The old text is gone for good."
+- **Redact selection** replaces the selected text with `[redacted]`. You can also edit the text freely.
+- The app asks you to confirm first with "This can't be undone. The old text is gone for good." The dialog shows the change, says what history keeps, and reminds you about backups. The summary gets the same dialog, with **Overwrite summary**.
 
 **Backups are not scrubbed.** ShipLean does not alter existing database backups after a redaction. Old text can remain in a backup until that backup is removed by your backup rotation, so how long it persists depends on how long your instance keeps backups. See [Scheduled backups and restore](/start/guides/backups/). If a redaction must also leave your backups, handle those backups yourself.
 
