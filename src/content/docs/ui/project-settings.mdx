@@ -1,6 +1,6 @@
 ---
 title: "Project settings"
-description: "Edit project details, working days, public holidays, work item states, members, sprint naming and forecasts, and Jira integration."
+description: "Edit project details, working days, public holidays, the Meetings switch, work item states, members, sprint naming and forecasts, GitHub issues, Jira integration, sprint demos and Inspection."
 sidebar:
   order: 26
 ---
@@ -9,7 +9,7 @@ import Shot from '@/components/Shot.astro';
 
 Use project settings to manage details and options shared with everyone in the project. Project admins can edit these settings. Members can view them.
 
-The address is `/p/:key/settings/:tab`, where `:key` is the project key and `:tab` is `general`, `states`, `members`, `sprints`, or `integrations`.
+The address is `/p/:key/settings/:tab`, where `:key` is the project key and `:tab` is `general`, `states`, `members`, `sprints`, `integrations`, `demos`, or `inspection`.
 
 ## Overview
 
@@ -39,6 +39,10 @@ On **General**, the **Agent** section chooses the agent connection, repository U
 
 On **General**, the **Bug severity weights** section has a box for each severity: **1 Critical**, **2 High**, **3 Medium** and **4 Low**. Each is the number that an escaping bug of that severity adds to the severity-weighted figure on the [Inspection](/ui/inspection/) Quality view. Use whole numbers of at least 1. The defaults are 8, 4, 2 and 1. A project admin can change them. Save your changes from the settings header.
 
+## Keep meeting transcripts
+
+On **General**, the **Meetings** section has one switch, **Keep meeting transcripts and summaries in** the project. Only project admins can change it. Turning it on adds **Meetings** to the side menu and lets agents use the meeting tools `add_meeting`, `get_meeting`, `list_meetings` and `update_meeting`. Every project member can see meetings. Turning it off hides them and makes the tools refuse. It never deletes a meeting, and turning it on again brings them all back. See [Meetings](/ui/meetings/).
+
 ## Configure states
 
 On **States**, choose a work item type and manage its states. You can add or rename a state, change its category, reorder states, or remove one where allowed. To start an agent when an item changes state, add a transition in the board's **Automations** section. See [board settings](/ui/board-settings/#set-up-automations). If you remove a state that a transition names, the transition is marked Invalid until you add a state with that name back. Categories group states as Proposed, In progress, Resolved, Completed, or Removed. ShipLean shows each state's item count and checks whether a state can be removed before you save.
@@ -66,6 +70,26 @@ On **Sprints & forecast**, set the velocity window, which is the number of ended
 On **Integrations**, project admins can save a Jira Cloud or Jira Server/Data Center connection and review import jobs. The token is stored encrypted and is not shown again. The connection is read-only. ShipLean reads from Jira and does not write back.
 
 <Shot name="ui-project-settings-integrations" alt="Project integrations with Jira connection and import job list." />
+
+## Take GitHub issues
+
+On **Integrations**, the **GitHub issues** section lets a project turn new issues on its GitHub repository into Triage items. An agent then proposes a rewrite, and the issue author approves it by commenting LGTM. It has these settings, and only project admins can save them.
+
+- **Repository** is read-only and comes from the Repository URL in General.
+- A readiness list shows what is still missing: a github.com repository, an agent connection, a GitHub token, a webhook secret and a run-as member.
+- **Turn GitHub issues into Triage items** switches it on.
+- **Run as** is the project member the agent works as. Every comment ShipLean writes about an issue is authored by this person. Intake can't be turned on without one.
+- **Max rounds** is how many times the agent may rewrite a proposal after feedback.
+
+The proposal instructions are the **Issue proposal** prompt on [Ways of working](/ui/ways-of-working/), which this section links to. The Save button in this section is separate from the page's Save.
+
+## Set up sprint demos
+
+On **Demos**, a project admin sets up automatic demos, the text that tells an agent how to start a local copy of the app, the project's demo brand and its YouTube connection. Members see the tab read-only, and it has its own Save. Each setting is explained in [Sprint demos](/start/guides/sprint-demos/#settings).
+
+## Turn on agent runs
+
+On **Inspection**, a project admin chooses whether to show agent runs on the project's items and whether the run page may show prompts, responses and tool input and output. It has an effect only once an instance admin has turned Inspection on. See [Turn Inspection on](/inspection/turn-on/#per-project) and [Inspection privacy](/inspection/privacy/).
 
 ## Keyboard shortcut
 

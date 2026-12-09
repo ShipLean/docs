@@ -1,0 +1,118 @@
+---
+title: "Ways of working"
+description: "Read the prompts that tell agents how to plan, build, review and report, and customise them for your project."
+sidebar:
+  order: 26.8
+---
+
+ShipLean tells agents how to plan, brief, review and report through built-in Markdown prompts. Ways of working shows those prompts, says when each one is used, and lets a project admin change them for the project.
+
+Open **Ways of working** in the side menu, between **Inspection** and **Jira import**. The address is `/p/:key/ways-of-working`. The older `/p/:key/settings/prompts` address redirects there, so existing links still work.
+
+## Who can do what
+
+Project members can read every prompt. Project admins can change them, and a change from anyone else is refused. On a phone the page is readable, but editing is meant for a desktop.
+
+The purple **N custom** pill in the page header counts the prompts your project has changed. It is hidden when the count is 0.
+
+## Find a prompt
+
+The prompts follow the stages of the workflow: Intake, Shape, Plan, Build, Review, Retro and Sprint demo. One prompt is open at a time, full width. Each one shows when it runs, which tool serves it, who reads it, the placeholders ShipLean fills in, its Markdown source and a rendered view.
+
+- **Stage strip.** Click a stage to open its first prompt. Each stage shows how many prompts it has and, in purple, how many are custom.
+- **Chips.** A stage with two or more prompts has a chip for each prompt under the strip. A purple dot marks a custom prompt and an amber dot marks a built-in update. A stage with one prompt shows no chips.
+- **Search.** The box at the right of the header finds a prompt by its name, file, text or placeholder. Enter opens the first match.
+
+If you move to another prompt with unsaved edits in the editor, ShipLean asks first.
+
+## The prompts
+
+| Stage | Prompt | Served by | Read by |
+|---|---|---|---|
+| Intake | Issue proposal | the GitHub issue conversation round | the intake agent |
+| Shape | Work from idea to done | `planning_guide`, part `work` | any agent at the start of a session |
+| Plan | Planning and breakdown | `planning_guide` | the conductor |
+| Plan | Plan reviewer | `planning_guide`, part `plan_reviewer` | a reviewer |
+| Build | Lead brief | `get_brief` on a story | the lane lead |
+| Build | Task brief | `get_brief` on a task | the implementer |
+| Build | Report | added to every task brief | the implementer |
+| Review | Code reviewer | `planning_guide`, part `code_reviewer` | a reviewer |
+| Review | Fix round | `planning_guide`, part `fix` | the implementer |
+| Retro | Run retro | `planning_guide`, part `retro` | the conductor |
+| Sprint demo | Sprint demo video | `create_sprint_demo`, and the demo session ShipLean starts | the demo agent |
+
+Two things stay built in and are listed as such. One is the parts the sprint demo prompt inserts, because they depend on where the agent runs. The other is the server instructions, which are sent when an agent connects, before it picks a project.
+
+The Issue proposal prompt holds the instructions the agent follows when it rewrites a GitHub issue. It replaces the Proposal instructions box that used to sit under Integrations. Text saved there became custom version 1. See [Project settings](/ui/project-settings/#take-github-issues).
+
+## Customise a prompt
+
+A prompt starts on the built-in text. Select **Customize for this project** to edit a copy. Each save needs a change note of at most 200 characters, and becomes custom v1, v2 and so on. The text can't be empty or longer than 64 KB.
+
+When the editor opens, it checks the text as you type. A missing placeholder or an unknown one is a warning, and the version still saves. A missing placeholder offers **Put back**. A broken agent section (see below) is an error and blocks Save.
+
+Versions are never deleted.
+
+- **History** lists every version, newest first, with who saved it and how.
+- **Use vN** puts an earlier version back in use.
+- **Use built-in** stops using your custom version. The prompt reads the built-in again, and your versions stay in History.
+- When a project is back on the built-in but keeps a custom version, the button reads **Edit custom version** and starts from that text.
+
+## Placeholders
+
+Three prompts carry placeholders that ShipLean fills in when it serves them.
+
+- Task brief: `{{common_brief}}`, `{{task_key}}`, `{{task_title}}`, `{{task_brief}}`, `{{shared_branch}}` and `{{report_template}}`.
+- Lead brief: `{{feature_key}}`, `{{story_key}}`, `{{wave}}`, `{{lane}}`, `{{tasks}}`, `{{contracts}}` and `{{shared_branch}}`.
+- Sprint demo video: its own `{{name}}` tokens, plus the inserted parts for intro, tools, models, level, ffmpeg, return and start.
+
+## Sections for one agent
+
+A line holding only `<claude-code>`, `<codex-cli>` or `<cursor>` opens a section for that agent. The matching closing tag on its own line ends it. Only that agent gets the lines in between. Any other agent gets the text outside the sections.
+
+- Tags sit on their own line and don't nest.
+- A tag inside a code fence is plain text.
+- An unknown tag is kept as typed. If it is close to a known one, such as `<cludecode>`, the editor warns and offers the right name. Any other unknown tag passes silently.
+- An unclosed tag, a nested tag or a stray closing tag is an error and blocks Save.
+
+ShipLean works out which agent is asking from what the client reports about itself. It reads the client name sent when the agent connected, then the `originator` header, then the product named in the `User-Agent` header, then the OAuth client name, and uses the first one present. The name is lowercased and matched to Codex CLI, Cursor or Claude Code. Anything else counts as another agent. The match is self-reported. It chooses sections and nothing else, and it never affects access.
+
+Sessions that ShipLean starts itself, such as the GitHub issue round and the sprint demo session, have no client name and get only the text outside the sections.
+
+## When the built-in changes
+
+When a new version of ShipLean ships a changed built-in prompt, your custom version stays in use and the prompt shows **Built-in updated**. An admin sees only what changed in the built-in, as a patch, and chooses one of three buttons.
+
+- **Apply** saves a new version with the change merged in. It is offered only when the change merges cleanly, and the page then says **Applies cleanly**.
+- **Apply and edit** opens the merged text in the editor. When the merge has conflicts, this is the only way to take the change. The text carries conflict markers to resolve (`<<<<<<< yours`, `=======` and `>>>>>>> built-in`).
+- **Keep mine as it is** declines the change. The flag clears until the built-in changes again.
+
+## What the agent gets
+
+The **What the agent gets** tab shows the layers an agent receives, in order, and the exact text for each agent: Claude Code, Codex CLI, Cursor and other. Placeholders stay unfilled.
+
+1. The server instructions.
+2. The prompt in use, outside any agent section.
+3. The agent's own sections. There is no such layer for other agents.
+4. Ways of working notes for the project. Planned and not built yet.
+5. Client notes. Planned and not built yet.
+
+The planned layers show a **Planned** chip.
+
+## Over MCP
+
+An agent can read a project's prompts and, if it works for an admin, change them. Three tools do this.
+
+- `prompts` lists the prompts, or returns one prompt with its versions and the text in use. Any project member can call it.
+- `save_prompt` saves a new version. Only a project admin can call it.
+- `use_prompt_version` puts a saved version, or the built-in, back in use. Only a project admin can call it.
+
+A save names the version the agent read as `based_on`, either a number or `built-in`, and sends the full new text with a change note. The first call is a preview. It writes nothing and returns the next version number, a patch against the text in use, the size, any warnings and a plan. The second call repeats the same arguments with the plan, and then it saves. If any argument changed since the preview, the save is refused and the agent previews again.
+
+The checks are the same as in the browser. If another save has changed the version in use since the agent read it, the save is refused and the agent reads the prompt again. An agent's save is a version like any other, with the agent's name beside it in History.
+
+An agent can't answer **Built-in updated** or delete a version. Those stay on the page. See [Agent tools](/agents/tools/) for every tool, and [Scopes](/agents/scopes/) for what each needs.
+
+## Which prompts reached a run
+
+When [Inspection](/inspection/overview/) is on, a run's header lists the prompts ShipLean served to the run's items for the same agent, from five minutes before the run started to its end. It shows the newest 20. Two runs of the same item by the same agent at the same time share one list.

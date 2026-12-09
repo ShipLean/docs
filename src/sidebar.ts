@@ -167,6 +167,10 @@ export const sidebar = [
         "link": "/ui/meetings/"
       },
       {
+        "label": "Ways of working",
+        "link": "/ui/ways-of-working/"
+      },
+      {
         "label": "Project settings",
         "link": "/ui/project-settings/"
       },

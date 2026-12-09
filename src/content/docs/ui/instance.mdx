@@ -1,6 +1,6 @@
 ---
 title: "Instance settings"
-description: "Manage the instance name, base URL, project creation, users, projects, and integrations."
+description: "Manage the instance name, base URL, project creation, users, projects, integrations, analytics, agent connections, Inspection and backups."
 sidebar:
   order: 29
 ---
@@ -9,11 +9,11 @@ import Shot from '@/components/Shot.astro';
 
 Instance settings let instance admins manage the ShipLean installation and see projects across it. You need instance-admin access to use these settings.
 
-The address is `/instance/:tab`, where `:tab` is `general`, `users`, `projects`, `integrations`, `analytics`, or `agents`.
+The address is `/instance/:tab`, where `:tab` is `general`, `users`, `projects`, `integrations`, `analytics`, `inspection`, `agents`, or `backups`.
 
 ## Overview
 
-<Shot name="ui-instance-overview" alt="Instance settings showing the General, Users, Projects, Integrations, Analytics, and Agents tabs, with General selected." />
+<Shot name="ui-instance-overview" alt="Instance settings showing the General, Users, Projects, Integrations, Analytics, Inspection, Agents, and Backups tabs, with General selected." />
 
 ## Set instance details and project creation
 
@@ -54,6 +54,14 @@ Open **Agents** to add, edit, regenerate the secrets of, or archive the Linear-c
 ## Check an agent connection
 
 On the **Agents** tab, each connection shows when it last delivered a job and how many deliveries failed in the last 24 hours. Select **Test connection** to send the receiver a signed ping and see what it answers. The ping is not counted as a delivery. An archived connection has no button. See [Why an agent session ended](/agents/session-troubleshooting/#test-connection) for what each answer means.
+
+## Check Inspection
+
+Open **Inspection** to see the health panel for agent runs. It shows whether Inspection is on and in which mode, whether the store answered, and whether recent telemetry carries the fields ShipLean needs. Turning Inspection on is described in [Turn Inspection on](/inspection/turn-on/), and the panel in [The health panel](/inspection/turn-on/#the-health-panel).
+
+## Schedule backups
+
+Open **Backups** to send database backups, and optionally attachments, to a bucket on a schedule. The tab shows the status of the last run, the destination, the schedule and the run history. Setup, encryption, retention and restore are in [Backups](/start/guides/backups/).
 
 ## Access rule
 
