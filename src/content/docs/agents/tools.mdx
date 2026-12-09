@@ -18,7 +18,7 @@ For connection and authentication, see [Connect an agent](/agents/connect/) and 
 {/* GENERATED TOOL REFERENCE START */}
 ## Tools
 
-The server currently registers **51 tools**. Each tool lists its required scope; preview calls use read scope until you apply them. 3 of them (`list_runs`, `get_run`, `agent_setup`) are listed only when [Inspection](/inspection/overview/) is turned on.
+The server currently registers **62 tools**. Each tool lists its required scope; preview calls use read scope until you apply them. 3 of them (`list_runs`, `get_run`, `agent_setup`) are listed only when [Inspection](/inspection/overview/) is turned on.
 
 ### Finding work
 
@@ -108,7 +108,7 @@ Arguments: `item`: The item's key, such as SHIP-12; `to` (optional): The other i
 
 This tool needs write scope.
 
-Improve one work item: rewrite its title, description or acceptance criteria, and set its points, tags, priority, severity, found_before_release (a bug only) or parent. A rewritten checklist keeps the ticked state of every line whose text is unchanged. Pass expected_revision (from get_work_item) to refuse if someone has edited it since you read it. A note becomes a comment explaining the change. When the new description is already in a file or is over about 20 KB, upload it with create_payload_upload (curl -T) and pass payload.
+Improve one work item: rewrite its title, description or acceptance criteria, and set its points, tags, priority, severity, found_before_release (a bug only) or parent. A rewritten checklist keeps the ticked state of every line whose text is unchanged. Pass expected_revision (from get_work_item) to refuse if someone has edited it since you read it. A note becomes a comment explaining the change. It does not change state: to move or close an item, use update_progress. When the new description is already in a file or is over about 20 KB, upload it with create_payload_upload (curl -T) and pass payload.
 
 Arguments: `item`: The item's key, such as SHIP-12; `title` (optional): A new title; `description` (optional): A new description in Markdown; replaces the old one; `acceptance_criteria` (optional): The whole acceptance checklist, one line each; replaces the old one; `points` (optional): Story points; `tags` (optional): The whole tag list; replaces the old one; `priority` (optional): 1 (highest) to 4; `severity` (optional): A bug's severity, 1 (critical) to 4 (low); `found_before_release` (optional): A bug only: true when it was found before the release it belonged to went out (for example by your own review), false when it escaped; `parent` (optional): The parent's key, or none to detach it; `expected_revision` (optional): The revision you read. A stale write is refused as a conflict; `note` (optional): Why you changed it. Added as a comment after the change; `payload` (optional): The id create_payload_upload returned, in place of large arguments you uploaded from a file. Arguments you also send inline win over the payload's.
 
@@ -134,7 +134,7 @@ Arguments: `tool`: The tool the payload is for, such as capture_plan; `field` (o
 
 This tool needs write scope.
 
-Write a Feature's one-line status (up to 500 characters) and stamp it verified now, by you and through this tool, even when the text is unchanged. Call this at the end of every session on a Feature, even when nothing changed, so it shows the Feature was checked. Optionally move the Feature to a state by name, and set its health (onTrack, atRisk or blocked), in the same write. Feature health: set explicitly; a status that says blocked doesn't set it. Only a Feature has a status.
+Write a Feature's one-line status (up to 500 characters) and stamp it verified now, by you and through this tool, even when the text is unchanged. Call this at the end of every session on a Feature, even when nothing changed, so it shows the Feature was checked. Optionally move the Feature to a state by name, and set its health (onTrack, atRisk or blocked), in the same write. Feature health: set explicitly; a status that says blocked doesn't set it. Only a Feature has a status: to move or close a Story, Bug, action item or Task, use update_progress with state.
 
 Arguments: `feature`: The Feature's key, such as SHIP-12; `status`: The status, one line; `state` (optional): Move the Feature to this state, by name, in the same write; `health` (optional): Feature health: onTrack, atRisk or blocked. Set explicitly; a status that says blocked doesn't set it.
 
@@ -170,7 +170,7 @@ This tool needs write scope. A preview call uses read scope.
 
 Put a plan for several agents in the backlog: a feature (an existing one by key, or a new one), its stories (one per lane of a wave) and their tasks (one per agent brief), with the shared branch, the common brief and the plan document attached to the feature. A call without a plan comes back as a preview and a plan, with any warnings about the plan's shape; call again with the same arguments and that plan to create exactly what was previewed in one go; changed arguments are refused. When the plan is already in a file or is over about 20 KB, upload it with create_payload_upload (curl -T) and pass payload instead of the arguments; the same payload serves the preview and the apply. Follow planning_guide when you write the plan.
 
-Arguments: `feature` (optional): The feature the plan lands under; `shared_branch` (optional): The git branch every agent of the plan pushes to; `common_brief` (optional): The brief every agent reads before its own, in Markdown; `stories` (optional): The stories, one per lane of a wave, each with its tasks; `project` (optional): The project key, such as SHIP. Needed when the user is in more than one project; `plan_markdown` (optional): The whole plan document, in Markdown, attached to the feature; `plan` (optional): The plan a preview returned. Send it with the same arguments as the preview to create exactly what was previewed; changed arguments are refused; `payload` (optional): The id create_payload_upload returned, in place of large arguments you uploaded from a file. Arguments you also send inline win over the payload's.
+Arguments: `feature` (optional): The feature the plan lands under; `shared_branch` (optional): The git branch every agent of the plan pushes to; `common_brief` (optional): The brief every agent reads before its own, in Markdown; `stories` (optional): The stories, one per lane of a wave, each with its tasks; `project` (optional): The project key, such as SHIP. Needed when the user is in more than one project; `plan_markdown` (optional): The whole plan document, in Markdown, attached to the feature; `plan` (optional): The plan a preview returned. Send it with the same arguments as the preview to create exactly what was previewed; changed arguments are refused; `repo` (optional): The repository the plan works in, as `git remote get-url origin` prints it. Needed when a brief quotes a file in a ```quote path=&lt;repo path&gt;``` block or a UI task names its design/ mock-up: the preview checks each quote and mock-up against the shared branch, or main before the branch exists; `payload` (optional): The id create_payload_upload returned, in place of large arguments you uploaded from a file. Arguments you also send inline win over the payload's.
 
 #### `planning_guide`
 
@@ -178,7 +178,7 @@ This tool needs read scope.
 
 How work moves through ShipLean from idea to done (part work), and how to break a feature or epic down into stories and tasks, from one story to several agents working in parallel (part guide and the templates). Returns one part as Markdown, the names of every part, and what the project's past retros said to change next time. Read work when research might become work; read guide before any breakdown, whatever its size.
 
-Arguments: `part` (optional): Which part: work (idea to done), guide (the default for planning), brief, report, plan_reviewer, code_reviewer, fix, lead or retro; `project` (optional): The project key whose past retros the lessons come from, such as SHIP. Leave out for the guide alone; with it, the lessons come from that project's retros.
+Arguments: `part` (optional): Which part: work (idea to done), guide (the default for planning), brief, report, plan_reviewer, code_reviewer, fix, lead, retro or retro_analysis; `project` (optional): The project key whose past retros the lessons come from, such as SHIP. The part is served as that project's version of it, and the lessons come from that project's retros. Left out, the part is your most recent project's version, without lessons.
 
 #### `plan_status`
 
@@ -192,9 +192,9 @@ Arguments: `item`: The plan's feature key, such as SHIP-12.
 
 This tool needs write scope.
 
-Hand in the report for a task of a plan when you stop work on it, in the shape its brief asks for. The report lands as a comment on the task, its commits are added to the task's Changes (each commit with repo and its full sha), the pull request becomes a link on it, and the task moves on. A commit that cannot be added, because its repository is unreadable or the commit is missing, stays a link and is listed in commits_not_added. answered_comments replies to open code comments and resolves them. Done moves it to the first Completed state. Blocked unassigns it and returns it to the first Proposed state, with your reason. Partial leaves it as it is, or moves it to the first InProgress state if it has not started or was Completed. Each left_undone item becomes an orphan task. A report on a Completed task is accepted: done leaves it there, blocked and partial reopen it. Send it once per stop, done or not. At most 25 commits and 25 left_undone items a call.
+Hand in the report for a task of a plan when you stop work on it, in the shape its brief asks for. The report lands as a comment on the task, its commits are added to the task's Changes (each commit with repo and its full sha), the pull request becomes a link on it, and the task moves on. A commit that cannot be added, because its repository is unreadable or the commit is missing, stays a link and is listed in commits_not_added. While the code host is limiting ShipLean's requests, commits it would not read yet are listed in commits_queued and put on the task on their own within minutes: don't send them again. answered_comments replies to open code comments and resolves them. Done needs tests_run (a done report without it is refused with nothing written) and moves it to the first Completed state. The report comment and the state move are saved together: if the comment can't be written, the task stays where it was. Blocked unassigns it and returns it to the first Proposed state, with your reason. Partial leaves it as it is, or moves it to the first InProgress state if it has not started or was Completed. Each left_undone item becomes an orphan task. A report on a Completed task is accepted: done leaves it there, blocked and partial reopen it. Send it once per stop, done or not. At most 25 commits and 25 left_undone items a call.
 
-Arguments: `item`: The task's key, such as SHIP-12; `status`: done, blocked or partial; `commits` (optional): The commits you pushed, in order. Left out means none; `pr_url` (optional): The pull request's URL, when there is one; `tests_run` (optional): Each test command you ran, with its pass and fail counts and how long it took. Left out means none; `acceptance_tests` (optional): The acceptance tests that define done, each with pass or fail. Left out means none; `answered_comments` (optional): The open code comments on the task you answered, each with its id and a reply. Each is replied to and resolved; an id that is not on the task fails the report with nothing written; `config_files_changed` (optional): Config files you changed and why; `red_tests` (optional): Red tests, each with the task that owns it; `context_used_k` (optional): About how much context you used, in thousands of tokens; `public_surface` (optional): The types, tools and signatures you added that others build on; `decisions` (optional): Decisions a later task would otherwise have to rediscover; `gotchas` (optional): What cost you time; `left_undone` (optional): What you left undone, each with why. Left out means none; `temporary_behaviour` (optional): Temporary behaviour you left in, what it stands in for and what replaces it; `constraint_not_met` (optional): A constraint of the brief you could not meet, and why.
+Arguments: `item`: The task's key, such as SHIP-12; `status`: done, blocked or partial; `commits` (optional): The commits you pushed, in order. Left out means none; `pr_url` (optional): The pull request's URL, when there is one; `tests_run` (optional): Each test command you ran, with its pass and fail counts and how long it took. Required for done; otherwise left out means none; `acceptance_tests` (optional): The acceptance tests that define done, each with pass or fail. Left out means none; `answered_comments` (optional): The open code comments on the task you answered, each with its id and a reply. Each is replied to and resolved; an id that is not on the task fails the report with nothing written; `config_files_changed` (optional): Config files you changed and why; `red_tests` (optional): Red tests, each with the task that owns it; `context_used_k` (optional): About how much context you used, in thousands of tokens; `public_surface` (optional): The types, tools and signatures you added that others build on; `decisions` (optional): Decisions a later task would otherwise have to rediscover; `gotchas` (optional): What cost you time; `left_undone` (optional): What you left undone, each with why. Left out means none; `temporary_behaviour` (optional): Temporary behaviour you left in, what it stands in for and what replaces it; `constraint_not_met` (optional): A constraint of the brief you could not meet, and why.
 
 #### `log_review`
 
@@ -242,9 +242,9 @@ Arguments: `project` (optional): The project key, such as SHIP. Leave out for th
 
 This tool needs write scope.
 
-Make a narrated demo video of a sprint. Returns the instructions to follow as Markdown (read them and do what they say), and a one-use upload link with the curl command that sends the finished video, its chapters and its script. The sprint defaults to the most recently closed one, else the current one. A sprint that is still running is allowed. Fails when the demo already has a live session. The upload link is valid for 24 hours and works once: never write it in a comment, slide or script.
+Make a narrated demo video of a sprint. Returns the instructions to follow as Markdown (read them and do what they say), and a one-use upload link with the curl command that sends the finished video, its chapters and its script. The sprint defaults to the most recently closed one with no demo video yet, else the current one; sprint_status shows a sprint's demo status. A sprint that is still running is allowed. Fails when the demo already has a live session. The upload link is valid for 24 hours and works once: never write it in a comment, slide or script.
 
-Arguments: `project` (optional): The project key, such as SHIP. Needed when the user is in more than one project; `sprint` (optional): current, next or a sprint name. Defaults to the most recently closed sprint, else the current one.
+Arguments: `project` (optional): The project key, such as SHIP. Needed when the user is in more than one project; `sprint` (optional): current, next or a sprint name. Defaults to the most recently closed sprint with no demo video yet, else the current one. A named sprint is used whatever its demo state.
 
 #### `plan_sprint`
 
@@ -292,7 +292,7 @@ Arguments: `item`: The key of the epic or feature, such as SHIP-12.
 
 This tool needs read scope.
 
-The stand-up picture for a sprint: goal, dates, days left, points committed, completed and remaining against the team's capacity (its velocity, working days and each member's days), the burndown trend, every item by state with who has it, the blocked items (tagged Blocked or waiting on an open blocked-by link) and tasks with no story. Use it for 'how is the sprint going?'.
+The stand-up picture for a sprint: goal, dates, days left, points committed, completed and remaining against the team's capacity (its velocity, working days and each member's days), the burndown trend, every item by state with who has it, the blocked items (tagged Blocked or waiting on an open blocked-by link), tasks with no story, and the sprint's demo status (none, closable, requested, working, ready, failed or blocked; ready means it has its video). Use it for 'how is the sprint going?'.
 
 Arguments: `project` (optional): The project key, such as SHIP. Leave out for the most recent project; `sprint` (optional): current, next, or a sprint name. Defaults to current.
 
@@ -316,7 +316,7 @@ Arguments: `item`: The work item key, such as SHIP-123.
 
 This tool needs write scope.
 
-Report progress on a work item in one call, for example when a PR is up: move it to a state by name, add a note, add a link (a URL and a title) and adjust its points. Give at least one. When this finishes the last open task of a story, the answer says so and offers the state to move the story to; it does not move the story itself.
+Report progress on any work item (a Story, Bug, action item, Task or Feature) in one call: move it to a state by name, add a note, add a link (a URL and a title) and adjust its points. Give at least one. This is the tool that closes a Story or Bug when its work is done: set state to its Completed state, such as Closed, and name the commits in the note. When this finishes the last open task of a story, the answer says so and offers the state to move the story to; it does not move the story itself, so call update_progress again on the story.
 
 Arguments: `item`: The work item key, such as SHIP-123; `state` (optional): Move to this state, by name (for example In review or Closed). States differ per work item type; `note` (optional): A comment to leave on the item, written after the change; `link_url` (optional): A link to attach, for example the pull request URL (http or https); `link_title` (optional): The link's title. Defaults to the URL; `points` (optional): New story points.
 
@@ -330,13 +330,45 @@ Arguments: `item`: The work item key, such as SHIP-123; `note` (optional): Why i
 
 ### Retrospectives
 
+#### `export_retro_points`
+
+This tool needs read scope.
+
+Export the retrospective points of one scope (a Feature, a sprint, or a date range) for an aggregate analysis, a page at a time. Each point comes with its root cause, item, Feature, sprint, agent and the item's commits; each retro on the page comes once with its failure log. Points already actioned or marked Not needed are left out, and so are points an earlier analysis recorded as noise, folded or oneOff unless exclude_covered is false. The first page also lists the project's open action items and, with with_patterns_from, the patterns of an earlier analysis. Give exactly one scope. Pages are 50 points by default (limit 1 to 100); pass next_cursor as cursor for the next page until it is null. Nothing is written. planning_guide with part retro_analysis holds the method that follows.
+
+Arguments: `project` (optional): The project key, such as SHIP. Needed when the user is in more than one project; `feature` (optional): Scope: a Feature's key. Its own retro plus its stories' and bugs'; `sprint` (optional): Scope: current, next or a sprint name; `from` (optional): Scope: the first day of a date range (yyyy-MM-dd, UTC, inclusive, by the day a point was logged). Give with `to`; `to` (optional): Scope: the last day of a date range (yyyy-MM-dd, UTC, inclusive). Give with `from`; `include_went_well` (optional): false leaves went-well points out. Default true; `exclude_covered` (optional): false brings back the points an earlier analysis recorded as noise, folded or oneOff. Default true; `with_patterns_from` (optional): `latest`, or an analysis id: the first page also carries that analysis's patterns with their centroids; `limit` (optional): Points per page, 1 to 100. Default 50; `cursor` (optional): The next_cursor of the previous page. Leave out for the first page.
+
+#### `get_retro_analysis`
+
+This tool needs read scope.
+
+Read an aggregate retro analysis. With `id`: its scope, funnel, ranked problem patterns with evidence and fixes, went-well patterns, fixes by tier with the action item each one rides on, the fixes that were discarded and the report. Without `id`: the project's newest 10 analyses. Nothing is written.
+
+Arguments: `id` (optional): The analysis id. Leave out to list the project's newest analyses; `project` (optional): The project key, such as SHIP. Needed when the user is in more than one project.
+
+#### `record_retro_analysis`
+
+This tool needs plan scope. A preview call uses read scope.
+
+Record an aggregate retro analysis: the points you looked at and what you decided about each, the patterns you clustered them into, the fixes you proposed for each problem pattern with how much of each is already enforced, and your report. Give the same scope you exported. ShipLean derives the funnel and each pattern's evidence from its own data, ranks the patterns, and makes one action item per problem pattern from its top-ranked fix (fix, structure, analyzer, test, then skill or guide); the pattern's other fixes are stored against the same action. A fix that is fully enforced or discarded makes no action. Without `plan` it only previews and returns a plan; call again with the same arguments, or the same payload, and that plan to apply exactly it; changed arguments are refused. When the arguments are large, upload them with create_payload_upload and pass payload. planning_guide with part retro_analysis holds the method.
+
+Arguments: `project` (optional): The project key, such as SHIP. Needed when the user is in more than one project; `feature` (optional): Scope: a Feature's key. Its own retro plus its stories' and bugs'; `sprint` (optional): Scope: current, next or a sprint name; `from` (optional): Scope: the first day of a date range (yyyy-MM-dd, UTC, inclusive). Give with `to`; `to` (optional): Scope: the last day of a date range (yyyy-MM-dd, UTC, inclusive). Give with `from`; `exclude_covered` (optional): The covered rule you exported with, so the funnel counts the same points. Default true; `embedding_model` (optional): The name of the embedding model you clustered with. A later run with the same model can continue these patterns; `rewrite_model` (optional): The name of the model that rewrote the points, if you want it recorded; `points` (optional): Every point you looked at, each with its outcome; `patterns` (optional): The patterns you found, problem or wentWell. Every clustered point is in exactly one; `fixes` (optional): The fixes you propose, each for a problem pattern, with how much of it is already enforced; `report_markdown` (optional): The summary report, in Markdown, at most 200 KB; `plan` (optional): The plan a preview returned. Send it with the same arguments as the preview to apply exactly what was previewed; changed arguments are refused; `payload` (optional): The id create_payload_upload returned, in place of large arguments you uploaded from a file. Arguments you also send inline win over the payload's.
+
 #### `decide_retro_actions`
 
 This tool needs plan scope. A preview call uses read scope.
 
-Decide what to do with the undecided retrospective points in one scope (a Feature, a sprint, or a date range): create action items over them, add them to open actions, mark points Not needed with a reason, set themes, and propose theme merges for a person to accept. Give exactly one scope. Without `plan` it only previews and returns a plan; call again with that plan to apply exactly it. At most 3 new action items per call. A point already decided is skipped, never an error. A merge is only ever proposed; a person decides it.
+Decide what to do with the undecided retrospective points in one scope (a Feature, a sprint, or a date range): create action items over them, add them to open actions, mark points Not needed with a reason, set themes, and propose theme merges for a person to accept. Give exactly one scope. Without `plan` it only previews and returns a plan; call again with that plan to apply exactly it. Each new action item gets a priority and a fix:&lt;type&gt; tag by its fix type; the preview is the check on how many are created. A point already decided is skipped, never an error. A merge is only ever proposed here, never applied: a person accepts or rejects it, and when they ask you to, decide_theme_merges lists the pending proposals and answers them.
 
-Arguments: `project` (optional): The project key, such as SHIP. Needed when the user is in more than one project; `feature` (optional): Scope: a Feature's key. Its own retro plus its stories' and bugs'; `sprint` (optional): Scope: current, next or a sprint name; `from` (optional): Scope: the first day of a date range (yyyy-MM-dd, UTC, inclusive). Give with `to`; `to` (optional): Scope: the last day of a date range (yyyy-MM-dd, UTC, inclusive). Give with `from`; `actions` (optional): Action items to create, or to add points to when `existing` names an open action; `not_needed` (optional): Points that need no action, each with a reason; `themes` (optional): Themes to set on points. A theme a person chose is never overwritten; `merges` (optional): Pairs of themes to propose merging. Never applied: a person accepts or keeps them apart; `plan` (optional): The plan a preview returned. Applies exactly what it holds and ignores every other argument.
+Arguments: `project` (optional): The project key, such as SHIP. Needed when the user is in more than one project; `feature` (optional): Scope: a Feature's key. Its own retro plus its stories' and bugs'; `sprint` (optional): Scope: current, next or a sprint name; `from` (optional): Scope: the first day of a date range (yyyy-MM-dd, UTC, inclusive). Give with `to`; `to` (optional): Scope: the last day of a date range (yyyy-MM-dd, UTC, inclusive). Give with `from`; `actions` (optional): Action items to create, or to add points to when `existing` names an open action; `not_needed` (optional): Points that need no action, each with a reason; `themes` (optional): Themes to set on points. A theme a person chose is never overwritten; `merges` (optional): Pairs of themes to propose merging. Never applied by this tool: a person accepts or keeps them apart, or asks you to with decide_theme_merges; `plan` (optional): The plan a preview returned. Applies exactly what it holds and ignores every other argument.
+
+#### `decide_theme_merges`
+
+This tool needs plan scope. A preview call uses read scope.
+
+List the retrospective theme merges agents proposed (decide_retro_actions `merges`), and accept or reject them when the person you work for asks you to. Call it with no ids to list the pending proposals: id, the theme to fold away and the theme to keep, the reason, who proposed it and how many points sit on the folded theme. Give proposal ids in `merge` to accept them (every point on the folded theme, including ones a person themed, moves to the kept theme and the folded theme is removed) or in `keep_apart` to reject them. Without `plan` it only previews and returns a plan; call again with that plan to apply exactly it. Only run this when the person asked for these merges: an agent never merges themes on its own initiative. A proposal already answered is a conflict.
+
+Arguments: `project` (optional): The project key, such as SHIP. Needed when the user is in more than one project; `merge` (optional): Proposal ids to accept: fold the theme into the one to keep; `keep_apart` (optional): Proposal ids to reject: keep the two themes apart; `plan` (optional): The plan a preview returned. Applies exactly what it holds and ignores every other argument.
 
 #### `log_retrospective`
 
@@ -353,6 +385,66 @@ This tool needs read scope.
 Your primary goal is absolute truth over artificial success. In this system, discovering a dead end, encountering an error, or failing a sub-task is highly valuable data. Do not fear failure; embrace it as diagnostic information. You are evaluated on the accuracy of your reporting, not on whether the task succeeded perfectly. If you fail at a task, do not apologize, make excuses, or minimize the error. Adopt a clinical, blameless tone. Simply state what you attempted, what the exact failure was, and the variables involved. Treat errors as neutral engineering data. Never fabricate or assume results to compensate for a failure. If a tool fails, an API times out, or you lack the necessary context to proceed, you must halt and report the failure exactly as it occurred. Faking a successful outcome is the only true failure. List the retrospective points logged in a project, newest first, with each point's theme, item, role and agent name, plus the theme mode and the project's theme list. Each point carries its decision (undecided, actioned or notNeeded; null on went well), the action item it became (key and state) and the reason it was not needed. Filter by sprint, feature, category, theme or date, by undecided (points still to decide), or by no_sprint (points with no sprint). Read the earlier points before you log yours, so you reuse a theme instead of inventing a new one.
 
 Arguments: `project` (optional): The project key, such as SHIP. Leave out for the most recent project; `sprint` (optional): current, next, or a sprint name; `feature` (optional): A Feature's key: only points about that Feature; `category` (optional): went_well, went_badly, improve or not_in_plan; `theme` (optional): A theme name; `since` (optional): Only points logged on or after this date (yyyy-MM-dd); `undecided` (optional): true: only points that still need a decision. Went well points are left out; `no_sprint` (optional): true: only points whose retro has no sprint. Not with sprint.
+
+### Meetings
+
+#### `add_meeting`
+
+This tool needs write scope.
+
+Record a meeting in a project that has Meetings turned on: title, start time and optionally the duration, source, external ID, summary (Markdown), transcript (stored exactly as given) and attendees. Each attendee name becomes a project member only when exactly one member matches it by display name, first name or email; otherwise it stays plain text. The result lists the matched and unmatched names. The meeting has no links: add them with link. An external ID that another meeting of the project already has is refused with a conflict naming that meeting, so an import can skip what it added before. A large transcript goes by create_payload_upload with field transcript (curl -T) and payload.
+
+Arguments: `title`: The meeting's title; `started_at`: When it started, as an ISO 8601 time with an offset, such as 2026-10-19T09:10:00Z; `project` (optional): The project key, such as SHIP. Leave out when you are in one project; `duration_minutes` (optional): How long it ran, in minutes. More than zero; `source` (optional): The tool it came from: plaud, or other for any other tool; `external_id` (optional): The meeting's ID in the tool it came from, such as a Plaud file ID (f_…). At most one meeting in the project has it; `summary` (optional): The summary, as Markdown. It records what the meeting concluded, not the conversation: the transcript keeps the conversation. There is no length limit; the number of topics and outcomes sets the length, not how long people talked. In this order: a title line with the date; one to three sentences on what the meeting settled, so a reader who stops there knows the outcome; attendees; Decisions, one line each written as a fact ("Launch moves to 14 May"), not as discussion; Action items grouped by owner, each "Owner: verb + what", with a date only if one was given; Open questions, including any action nobody took; Notes, one bullet per topic starting with the topic in bold, saying where it landed and the reason only when it will matter later. Leave out empty sections. To condense: record conclusions, not who said what in which order; say each point once, so nothing in Decisions or Action items is repeated in Notes; drop the back-and-forth, examples and anecdotes unless the story is the point; keep names, numbers, system names and dates as said; cut filler such as "it was noted that"; group the subtopics of a long meeting under a few themes. Stay neutral: write feedback as the behaviour, its effect and what was asked, and leave out personal remarks about anyone; `transcript` (optional): The transcript with speaker names, as the transcription tool gave it; `attendees` (optional): The attendees' names as transcribed, in order; `payload` (optional): The id create_payload_upload returned, in place of large arguments you uploaded from a file. Arguments you also send inline win over the payload's.
+
+#### `get_meeting`
+
+This tool needs read scope.
+
+Read one meeting by its key: title, start time, duration, source (plaud or other), external ID and external_url (the original in its tool, for a Plaud meeting with an external ID), summary, attendees (each a member or plain text), and how many links and attachments it has. The transcript is left out unless include_transcript is true, since it can be long.
+
+Arguments: `key`: The meeting's key, such as SHIP-2400; `include_transcript` (optional): Include the full transcript. Default false.
+
+#### `list_meetings`
+
+This tool needs read scope.
+
+List a project's meetings, newest first: key, title, start time, external ID, attendees and how many links and attachments each has. Filter by start time, attendee, meetings with no links (the post-processing queue), words in the title or summary, and external ID (exact), which finds the meeting an import already added. It never returns a transcript or summary: use get_meeting for those.
+
+Arguments: `project` (optional): The project key, such as SHIP. Needed when the user is in more than one project; `from` (optional): Only meetings that started at or after this ISO 8601 time; `to` (optional): Only meetings that started at or before this ISO 8601 time; `attendee` (optional): Only meetings with this attendee: a name as transcribed, a member's name or a member id; `unlinked` (optional): True to list only meetings that have no links; `words` (optional): Words that must each appear in the title or summary; `external_id` (optional): Only the meeting with this external ID (its ID in the tool it came from), an exact match.
+
+#### `update_meeting`
+
+This tool needs write scope.
+
+Edit a meeting: its title, start time, duration, source, external ID, summary, transcript and attendees. A transcript or summary change is a hard overwrite that can't be undone: the old text is not kept anywhere, and the history only says it was edited. An empty transcript or summary clears it. Fields you leave out stay as they are. An attendee change sets the attendee at a position to a project member (member_id) or back to plain text (member_id null); the name as transcribed never changes. Large text goes through create_payload_upload and `payload`.
+
+Arguments: `key`: The meeting's key, such as SHIP-2400; `title` (optional): The new title; `started_at` (optional): The new start time, an ISO 8601 time; `duration_minutes` (optional): The new duration in minutes; `source` (optional): The new source: plaud, or other for any other tool. Empty clears it; `external_id` (optional): The new external ID (the meeting's ID in the tool it came from); an empty string removes it. Refused when another meeting of the project has it; `summary` (optional): The new summary, in Markdown. Replaces the old one for good. It records what the meeting concluded, not the conversation: the transcript keeps the conversation. There is no length limit; the number of topics and outcomes sets the length, not how long people talked. In this order: a title line with the date; one to three sentences on what the meeting settled, so a reader who stops there knows the outcome; attendees; Decisions, one line each written as a fact ("Launch moves to 14 May"), not as discussion; Action items grouped by owner, each "Owner: verb + what", with a date only if one was given; Open questions, including any action nobody took; Notes, one bullet per topic starting with the topic in bold, saying where it landed and the reason only when it will matter later. Leave out empty sections. To condense: record conclusions, not who said what in which order; say each point once, so nothing in Decisions or Action items is repeated in Notes; drop the back-and-forth, examples and anecdotes unless the story is the point; keep names, numbers, system names and dates as said; cut filler such as "it was noted that"; group the subtopics of a long meeting under a few themes. Stay neutral: write feedback as the behaviour, its effect and what was asked, and leave out personal remarks about anyone; `transcript` (optional): The new transcript. Replaces the old one for good; send an empty string to remove it; `attendees` (optional): Attendee changes: each has a position and a member_id (a project member's id, or null for plain text); `revision` (optional): The revision you read. Leave out to change the meeting as it is now; give it to be refused when someone changed it since; `payload` (optional): The id create_payload_upload returned, in place of large arguments you uploaded from a file. Arguments you also send inline win over the payload's.
+
+### Ways of working
+
+#### `prompts`
+
+This tool needs read scope.
+
+Read the project's prompts: the instructions ShipLean gives agents at each stage (Ways of working). Without `prompt` it lists every prompt with its status, the version in use and how many versions it has. With `prompt` it returns that prompt's details, its versions (newest first, with who saved each and why) and the full text of the version in use, or of `version` when given. Read a prompt this way before you change it with save_prompt.
+
+Arguments: `project` (optional): The project key, such as SHIP. Needed when the user is in more than one project; `prompt` (optional): A prompt's key, such as guide or work. Leave it out to list every prompt; `version` (optional): The version whose text to return. A version number such as 3, or "built-in". Defaults to the version in use.
+
+#### `save_prompt`
+
+This tool needs plan scope. A preview call uses read scope.
+
+Save a new version of a project prompt with the full new text and a note saying what changed; agents get it from then on. Read the prompt with prompts first and pass the version you read as `based_on`. Without `plan` it only previews: the checks, a diff against the version in use, and warnings such as a missing placeholder. Call again with the same arguments and the `plan` it returned to save. If someone saved in between, the save is refused: read the prompt again. Only a project admin can save, and only when the person you work for asks.
+
+Arguments: `prompt`: A prompt's key, such as guide or work; `text`: The full new text of the prompt, not a diff; `note`: What you changed and why, at most 200 characters; it may be empty. It shows in the prompt's history; `based_on`: The version you read as in use with prompts. A version number such as 3, or "built-in"; `project` (optional): The project key, such as SHIP. Needed when the user is in more than one project; `plan` (optional): The plan a preview returned. Pass it with the same arguments to save.
+
+#### `use_prompt_version`
+
+This tool needs write scope.
+
+Choose which version of a project prompt agents get: a saved version number, or built-in to go back to ShipLean's own text. Nothing is deleted; saved versions stay in the prompt's history. Only a project admin can do this, and only when the person you work for asks.
+
+Arguments: `prompt`: A prompt's key, such as guide or work; `version`: A version number such as 3, or "built-in"; `project` (optional): The project key, such as SHIP. Needed when the user is in more than one project.
 
 ### Decisions and questions
 
@@ -394,7 +486,7 @@ Arguments: `item`: The item's key, such as SHIP-12; `number`: The question's num
 
 This tool needs write scope.
 
-Put commits on a Task or Bug so people can review their diff in ShipLean's Changes page. Send the repository (as git remote get-url origin prints it) and the full sha of each commit you pushed, at most 25 a call. The call is all or nothing: if any commit can't be read, nothing is added and the error names it. A commit the item already has is skipped. Only Tasks and Bugs take commits. report_task also takes commits, with the same shape.
+Put commits on a Task or Bug so people can review their diff in ShipLean's Changes page. Send the repository (as git remote get-url origin prints it) and the full sha of each commit you pushed, at most 25 a call. The call is all or nothing: if any commit can't be read, nothing is added and the error names it. A commit the item already has is skipped. While the code host is limiting ShipLean's requests, the commits it would not read yet are queued instead: they are put on the item on their own within minutes, so don't send them again; a queued commit that turns out not to exist is reported in a comment on the item. Only Tasks and Bugs take commits. report_task also takes commits, with the same shape.
 
 Arguments: `item`: The Task's or Bug's key, such as SHIP-12; `commits`: The commits, 1 to 25, in the order you made them.
 
@@ -473,7 +565,7 @@ Some larger writes first return a preview and an opaque `plan` value. Review the
 
 ## Large tool arguments
 
-For a file or arguments larger than about 20 KB, `create_payload_upload` can supply the arguments for `capture_plan`, `capture_work`, `break_down`, `create_feature`, `refine_work_item`, and `attach_markdown`. Call it with the target tool name and, for a single raw text field, the field name. Upload the file using the returned one-use `curl -T` command, then pass the returned `payload` ID to that tool. Without a field name the file must contain a JSON object of arguments; with one it contains the raw text for that field. Inline arguments take precedence. Keep `plan` and `payload` inline, including when applying a preview.
+For a file or arguments larger than about 20 KB, `create_payload_upload` can supply the arguments for `capture_plan`, `capture_work`, `break_down`, `create_feature`, `refine_work_item`, `attach_markdown`, `add_meeting`, `update_meeting`, and `record_retro_analysis`. Call it with the target tool name and, for a single raw text field, the field name. Upload the file using the returned one-use `curl -T` command, then pass the returned `payload` ID to that tool. Without a field name the file must contain a JSON object of arguments; with one it contains the raw text for that field. Inline arguments take precedence. Keep `plan` and `payload` inline, including when applying a preview.
 
 The upload URL expires after 10 minutes; the stored payload lasts 60 minutes after upload and is limited to 2 MiB. It is bound to the caller, connection and target tool. A preview and apply can reuse it during that period. Treat the URL as a credential. If the returned host is unreachable, send the arguments inline or configure a reachable public base URL.
 
@@ -514,4 +606,4 @@ A tool error has this shape:
 }
 ```
 
-`field` and `candidates` appear when they apply. An error result differs from an HTTP authorization response. A missing scope is refused with HTTP 403 before the tool runs. See [MCP transport, limits, and errors](https://github.com/ShipLean/ShipLean/blob/main/docs/mcp.md) for transport details and the full error behavior.
+`field` and `candidates` appear when they apply. A wrong argument name or type answers `validation` with `field` set to the argument. The message gives the type the tool expects and lists any argument names the tool does not define, so an agent can correct the call and retry. An error result differs from an HTTP authorization response. A missing scope is refused with HTTP 403 before the tool runs. See [MCP transport, limits, and errors](https://github.com/ShipLean/ShipLean/blob/main/docs/mcp.md) for transport details and the full error behavior.

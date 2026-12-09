@@ -25,6 +25,8 @@ The default workflow has no separate Blocked or Parked states. It uses the state
 
 For a captured plan, review `plan_status` for the task table and review rounds before you log the retrospective. To see how the Feature was actually delivered, open its [Feature timeline](/ui/feature-timeline/), or call `feature_timeline` with the Feature's key. It shows each task's bar, the waits between tasks, the review rounds logged with `log_review`, and, once the Feature has moved to a Completed state, the critical path. It gives no findings, so draw your own conclusions for the retro.
 
+To close a Story or Bug when its work is done, call `update_progress` with its Completed state, such as Closed, and name the commits in the note. `set_status` only sets a Feature's status line and state, so it can't close a Story or Bug.
+
 ## Log a retrospective
 
 Call `log_retrospective` on a Story, Bug, Action item or Feature when you stop work on it, whether the work is done or not. A call on a Task or Epic returns a validation error, so when you work on a Task, log on its parent. Set `partial` to true when the work is unfinished. A second call from the same agent on the same item adds points to that retro.
@@ -34,6 +36,23 @@ Call `log_retrospective` on a Story, Bug, Action item or Feature when you stop w
 - Include a raw `failure_log` with `blockers`, `assumptions_disproved` and `friction`. ShipLean stores it as you wrote it.
 
 People read the points on the sprint's Retro tab, and under Retrospectives, then decide each point except Went well points. See [Sprint retro](/ui/sprint-retro/) and [Retrospectives](/ui/retrospectives/). For a point that needs a change, someone raises an Action item, and one Action item can cover many points. See [Raising an action item](/ui/sprint-retro/#raising-an-action-item).
+
+## Turn points into action items
+
+When the conductor has compiled a Feature's retro, `decide_retro_actions` turns its undecided points into action items. It takes one scope, a Feature, a sprint or a date range, and previews before it applies. It no longer stops at three new action items. The preview shows how many it would make. Each new action item gets a priority and a `fix:<type>` tag from its type of fix. See [Retrospectives](/ui/retrospectives/#fix-types).
+
+The same call can propose merging two themes. A person decides those on the Insights screen. If they ask an agent to, `decide_theme_merges` lists the pending proposals, and its `merge` and `keep_apart` arguments accept or reject them. It previews first, needs plan scope, and an agent never merges themes on its own.
+
+## Find patterns across many retros
+
+An aggregate analysis looks for problems that keep coming back across many points, and only runs when someone asks for it or a plan says to. Nothing starts it when a sprint or a Feature closes. Ask for the `retro_analysis` part of `planning_guide`, which holds the method.
+
+1. Call `export_retro_points` with one scope, a Feature, a sprint or a date range. It returns the points a page at a time, with their root causes, items, commits and failure logs. Points already actioned or marked Not needed are left out.
+2. Cluster the points into patterns and propose fixes for each one, noting how much of each fix is already enforced.
+3. Call `record_retro_analysis` with the same scope. It previews first. Call it again with the returned `plan` to apply. For large arguments, upload them with `create_payload_upload` and pass `payload`. It needs plan scope.
+4. Read the result back with `get_retro_analysis`. With an `id` it returns that analysis. Without one it lists the project's newest 10.
+
+Applying makes one action item per problem pattern, from the pattern's top-ranked fix that isn't already fully enforced. ShipLean works out the counts itself, so the report can't misstate them. Analyses are stored for agents to read. There is no screen for them yet.
 
 ## Carry lessons forward
 

@@ -11,7 +11,7 @@ The Retrospectives screen shows the retrospective points of a whole project acro
 
 ## Search
 
-Search lists one row per point, with its category, theme, work item, sprint and author. Select a row to open its retro in the panel beside the table. With no search text the newest points come first. With search text the best matches come first.
+Search lists one row per point, with its category, theme, work item, sprint and author. The category column shows an icon, and its name appears when you hover over it. The sprint column uses a short name, so "2026 Q4 Sprint 3" reads "2026 Q4 S3". Select a row to open its retro in the panel beside the table. With no search text the newest points come first. With search text the best matches come first.
 
 <Shot name="ui-retrospectives-search" alt="Retrospectives Search with the search box and filter row above a table of retro points, and one retro open in the panel on the right." />
 
@@ -121,13 +121,27 @@ The Action items view lists every action item raised from a retro. The columns a
 
 <Shot name="ui-retrospectives-insights-actions" alt="Retrospectives Insights on the Action items view with a table of two Action items, one Active and one Closed, and columns for fix, points covered, theme, when raised, state, sprint, points, owner and impact." />
 
-- Fix is the type of fix: Skill, Guide, Test, Analyzer, Product or Other.
+- Fix is the type of fix. See [Fix types](#fix-types).
 - Covers is the number of retro points the action item covers.
 - A recurring theme has a ↻ chip next to its name.
 - When the project has a sprint that has not started, an open action item with no sprint has a **Pull into** button for the earliest such sprint. With no such sprint, the Sprint cell shows a dash. Pulling it in is the approval to do the work.
 - Impact shows the verdict once the action item is closed and has a theme. An action item with no theme shows a dash.
 
 **+ Action item** in the header opens the dialog with no points ticked and offers the project's undecided points. With no action items the view says "Nothing here." An action item is a work item type at the same level as stories and bugs. See [Raising an Action item](/ui/sprint-retro/#raising-an-action-item).
+
+### Fix types
+
+The type of fix goes from the most deterministic to the least. ShipLean orders the types like this: Fix (shown as "Fix the broken thing" in the action item dialog), Structure, Analyzer, Test, Skill, Guide, Product, Other. A fix goes in the most deterministic type that can stop the problem. The type sets the action item's priority and a tag.
+
+| Type | What it covers | Priority |
+| --- | --- | --- |
+| Fix the broken thing | The broken thing itself: flaky or unrunnable tests, environment, tooling | 1 |
+| Structure | Type system, code and project structure | 2 |
+| Analyzer | Static code analysis | 3 |
+| Test | Test automation | 4 |
+| Skill, Guide | Agent prompts and instructions | 4 |
+
+Product and Other have no priority of their own and get no tag. For the others the tag is `fix:` followed by the type, such as `fix:analyzer`.
 
 ### Changes & impact
 
@@ -171,7 +185,7 @@ What Insights shows with few points or action items:
 
 ### Merging themes
 
-An agent can propose merging two themes when it runs Decide what to do. The proposal appears in a "merges proposed by Decide what to do" box above the table, showing the two themes, the number of points, the reason and who proposed it. Two themes merge only when a person selects **Merge**. **Keep apart** leaves both themes as they are. ShipLean keeps one proposal for each pair of themes, so it ignores a repeat once the pair has a pending or answered proposal.
+An agent can propose merging two themes when it runs Decide what to do. The proposal appears in a "merges proposed by Decide what to do" box above the table, showing the two themes, the number of points, the reason and who proposed it. Two themes merge when a person selects **Merge**. An agent can accept or reject proposals with `decide_theme_merges`, but only when a person asks it to. **Keep apart** leaves both themes as they are. ShipLean keeps one proposal for each pair of themes, so it ignores a repeat once the pair has a pending or answered proposal.
 
 A person can also merge themes without a proposal. **Merge themes…** at the right of the Insights header opens a dialog. Tick the themes to merge, choose the theme to keep under **Into**, and select **Merge**. The dialog shows the combined number of points before you confirm. A merge moves the points and action items to the kept theme.
 

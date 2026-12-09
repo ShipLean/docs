@@ -38,11 +38,21 @@ After applying an agent's plan, give each Story a rough estimate in story points
 
 `capture_plan` can create at most 150 items in one plan: its Stories and Tasks, plus the Feature if the plan creates a new one. If a plan is larger, split it across Features or reduce its Tasks. The limit is on created work items; it does not count the brief or plan document.
 
+### Check briefs against the repository
+
+Pass `repo` to `capture_plan`, the repository the plan works in, as `git remote get-url origin` prints it. The preview then checks the briefs against that repository on the plan's shared branch, falling back to `main`.
+
+- **Quotes.** A brief can quote a file in a fenced block that starts with ```` ```quote path=src/App/File.cs ````. Each quoted line must appear in that file, in order, ignoring leading and trailing spaces. A missing file or a line that isn't there is an error that names the brief, the path and the first line that doesn't match. A plan with a quote and no `repo` is refused.
+- **Mock-ups.** A task counts as a UI task when its brief names a path under `src/ShipLean.Client/src/` or `src/ShipLean.Mobile/src/`. A UI task must name a mock-up, a `.png` or `.html` file under `design/`, and that file must already be in the repository. If the task changes nothing on screen, add the line `Mock-up: none (no visual change)`. The preview then warns instead of refusing the plan.
+- **Unreadable repository.** When ShipLean can't read the repository on its code host, the preview warns that the quotes and mock-ups were not checked. It doesn't refuse the plan.
+
+The mock-up check only recognises ShipLean's own repository paths today. For a plan in any other repository, no brief is treated as a UI task, so the check never runs there. Quotes work for any repository.
+
 ### Send a large plan by file
 
 When the `capture_plan` arguments are already in a file or are over about 20 KB, upload them instead of putting the full content into the tool call. Call `create_payload_upload` with `tool: "capture_plan"`, then run the returned `curl -T` command in a shell within 10 minutes. The file is a JSON object containing the tool arguments. Use the returned payload ID in the `payload` argument for the preview, then use that same payload ID and the preview's `plan` token to apply the unchanged arguments. Inline arguments you also send take precedence over values from the upload; `plan` must be sent inline.
 
-The upload URL is one-time and expires after 10 minutes. The upload can be up to 2 MB, and its payload can be reused for 60 minutes after upload, including for the preview and apply. A payload is tied to the agent connection and target tool. If the upload URL cannot be reached from the agent's environment, or the arguments are small and not already in a file, send them inline instead. Other tools support file payloads only when they opt in; check the tool description before uploading.
+The upload URL is one-time and expires after 10 minutes. The upload can be up to 2 MB, and its payload can be reused for 60 minutes after upload, including for the preview and apply. A payload is tied to the agent connection and target tool. If the upload URL cannot be reached from the agent's environment, or the arguments are small and not already in a file, send them inline instead. Other tools support file payloads only when they opt in. The [tool reference](/agents/tools/#large-tool-arguments) lists them.
 
 Choose a mode that fits the work:
 

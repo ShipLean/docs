@@ -98,3 +98,44 @@ test('generator groups the agent session and Inspection metrics tools by their o
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test('generator puts Meetings, Prompts and Retros/Analysis tools in named groups, not Other', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'shiplean-tool-reference-'));
+  try {
+    const scripts = join(root, 'scripts');
+    const pages = join(root, 'src/content/docs/agents');
+    const product = join(root, 'product');
+    const base = join(product, 'src/ShipLean.WebApi/Features/Mcp/Tools');
+    await Promise.all([mkdir(scripts, { recursive: true }), mkdir(pages, { recursive: true }),
+      mkdir(join(base, 'Meetings'), { recursive: true }), mkdir(join(base, 'Prompts'), { recursive: true }),
+      mkdir(join(base, 'Retros/Analysis'), { recursive: true }), mkdir(join(product, 'docs'), { recursive: true }),
+      mkdir(join(product, 'src/ShipLean.WebApi/Features/Mcp/Payloads'), { recursive: true })]);
+    await copyFile(resolve(import.meta.dirname, 'gen-tools.ts'), join(scripts, 'gen-tools.ts'));
+    await writeFile(join(pages, 'tools.mdx'), '{/* GENERATED TOOL REFERENCE START */}\n{/* GENERATED TOOL REFERENCE END */}\n');
+    await writeFile(join(product, 'docs/mcp.md'), '`list_meetings` `prompts` `get_retro_analysis`');
+    await writeFile(join(product, 'src/ShipLean.WebApi/Features/Mcp/Payloads/McpPayloadTargets.cs'), 'class McpPayloadTargets { }');
+    await writeFile(join(base, 'Meetings/MeetingTools.cs'), `
+      [McpServerTool(Name = "list_meetings"), McpScope(McpScopes.Read)]
+      [Description("Meetings.")]
+      public async Task<CallToolResult> ListAsync([Description("The key.")] string? project = null) { }
+    `);
+    await writeFile(join(base, 'Prompts/PromptTools.cs'), `
+      [McpServerTool(Name = "prompts"), McpScope(McpScopes.Read)]
+      [Description("Prompts.")]
+      public async Task<CallToolResult> PromptsAsync([Description("The key.")] string? project = null) { }
+    `);
+    await writeFile(join(base, 'Retros/Analysis/AnalysisTools.cs'), `
+      [McpServerTool(Name = "get_retro_analysis"), McpScope(McpScopes.Read)]
+      [Description("Analysis.")]
+      public async Task<CallToolResult> GetAsync([Description("The key.")] string? project = null) { }
+    `);
+    execFileSync(process.execPath, [join(scripts, 'gen-tools.ts'), `--product-dir=${product}`]);
+    const page = await readFile(join(pages, 'tools.mdx'), 'utf8');
+    assert.match(page, /### Meetings\n\n#### `list_meetings`/);
+    assert.match(page, /### Ways of working\n\n#### `prompts`/);
+    assert.match(page, /### Retrospectives\n\n#### `get_retro_analysis`/);
+    assert.doesNotMatch(page, /### Other/);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
