@@ -25,7 +25,9 @@ The **Changes** section sits on the work item page below the description and abo
 
 A Task or Bug with no commits shows **No commits yet** and a short note about how commits arrive. Choose **+ Add commit** to add one yourself. Enter a **Repository** and a **Commit sha or URL**, then choose **Add commit**. If you paste a commit URL, you can leave **Repository** empty. The **+ Add commit** button appears only while the item has no commits. After that, further commits come from agents.
 
-ShipLean reads each commit from GitHub or GitLab when it is added. If it cannot read the repository, or the commit does not exist, nothing is added and you see the reason. See [GitHub and GitLab integrations](/start/integrations/#show-task-changes-from-github-and-gitlab) for what an administrator must set up.
+ShipLean reads each commit from GitHub or GitLab when it is added. If it cannot read the repository, or the commit does not exist, nothing is added and you see the reason.
+
+When the code host is limiting ShipLean's requests, the commit is not read at once. The section then shows a line such as "2 commits are waiting: the code host is limiting ShipLean's requests, so they are added on their own." The commits appear in the list when the host allows reads again. If ShipLean gives up on a waiting commit, it comments on the item as the person or agent who sent the commit. It gives up at once when the host has no such commit, and after six tries when it cannot read the repository. The comment names the commit and the reason, and you send the commit again after fixing the cause. See [GitHub and GitLab integrations](/start/integrations/#show-task-changes-from-github-and-gitlab) for what an administrator must set up.
 
 The section appears only on a screen 900px wide or more. On a phone it is not shown.
 
@@ -89,7 +91,7 @@ The Changes page needs a screen 900px wide or more. Under that width it shows **
 
 ## Old commit link cards
 
-Before Task changes, commits an agent reported were saved as link cards titled `commit <sha7> …`. When ShipLean starts, it moves each such card on a Task or Bug into the Changes section and archives the card. A card whose repository ShipLean cannot read, or whose commit is missing, stays a link card. See [GitHub and GitLab integrations](/start/integrations/#show-task-changes-from-github-and-gitlab) for what the move needs.
+Before Task changes, commits an agent reported were saved as link cards titled `commit <sha7> …`. After ShipLean starts, it moves each such card on a Task or Bug into the Changes section and archives the card, in the background. A card whose repository ShipLean cannot read, or whose commit is missing, stays a link card. See [GitHub and GitLab integrations](/start/integrations/#show-task-changes-from-github-and-gitlab) for what the move needs.
 
 ## Options and shortcuts
 
