@@ -82,6 +82,10 @@ Feature status checks may also appear in Inbox. Use the Feature screen to review
 
 The **Retro** tab opens the selected project's current sprint retrospective (or the most recent ended sprint with retrospective notes when the current sprint has none). Browse notes by category and theme, use **To decide** to focus on points awaiting a decision, and use **Features** to review retrospective coverage by Feature. You can add a point or respond to a point that needs your decision. Use the web app for retrospective actions that the phone screen does not offer.
 
+## Crash reports
+
+Release builds of the app send crashes and unhandled errors, in JavaScript and in native code, to the app's project on Sentry, a crash-reporting service. The app sends them there whatever server you connect to, so it also applies when your organization hosts its own ShipLean. The app sends no tracing, session replay, logs or personal data. Development builds do not send reports.
+
 ## If something goes wrong
 
 - **The project will not open:** check your connection and that your account still has access to the project, then pull down to retry. If the app says your session ended, sign in again.

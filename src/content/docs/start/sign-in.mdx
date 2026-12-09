@@ -115,13 +115,21 @@ Each example includes the ShipLean environment settings and the proxy configurat
 
 When oauth2-proxy forwards directly to ShipLean, `pass_access_token` puts the access token in `X-Forwarded-Access-Token`. That header works only when the access token is a signed JWT with an email claim. If the provider issues opaque access tokens or omits the email claim, pass the ID token as `Authorization: Bearer …` instead. Configure the matching ShipLean header and audience. With oauth2-proxy's `auth_request` integration, also enable `set_xauthrequest`, and copy `X-Auth-Request-Access-Token` to the upstream header.
 
+Keep oauth2-proxy's cookies small, because a browser that sends too many cookie bytes gets a 431 from the proxy or the ingress, and only clearing cookies fixes it. The example file sets these options:
+
+- **Session store.** By default oauth2-proxy keeps the provider's tokens in its cookie and splits it into several cookies once it passes 4 KB. Use `session_store_type = "redis"` so the cookie holds only a ticket. `cookie_minimal` does not fit here: it drops the access token ShipLean reads, and it cannot be combined with `cookie_refresh`.
+- **Session lifetime.** Without a refresh token the proxy's session ends when the provider's token expires, often after an hour. Ask the provider for one (for example with the `offline_access` scope) and set `cookie_refresh` shorter than the token's lifetime, so the session renews while a page is open.
+- **CSRF cookies.** With `cookie_csrf_per_request`, every sign-in the proxy starts sets a new CSRF cookie, and a sign-in that never finishes leaves it there until `cookie_csrf_expire` (15 minutes by default). Set `cookie_csrf_per_request_limit` to a small number.
+
+ShipLean's own calls ask for JSON: every `/api` request and the live-update hub's negotiate request send `Accept: application/json`. oauth2-proxy answers such a request with a 401 when its session has lapsed, instead of starting a sign-in that `fetch` cannot follow. The app then reloads through the sign-in page, and the proxy signs the person in on that page load. For other callers, `api_routes = ["^/(api|hubs)/"]` gives the same 401.
+
 The example uses the current `skip_auth_routes` option. It exempts only MCP, OAuth token-management, discovery, webhook, and attachment-transfer paths. Do not use a broad exemption for all `/oauth/` routes.
 
 Files: [`oauth2-proxy.cfg`](https://github.com/ShipLean/docs/blob/main/examples/proxy/oauth2-proxy.cfg) and [ShipLean environment values](https://github.com/ShipLean/docs/blob/main/examples/proxy/oauth2-proxy.shiplean.env.example). See the [oauth2-proxy configuration reference](https://oauth2-proxy.github.io/oauth2-proxy/configuration/overview/) for `pass_access_token`, `set_xauthrequest`, and `skip_auth_route`.
 
 #### Cloudflare Access
 
-Cloudflare Access sends the signed application JWT in `Cf-Access-Jwt-Assertion`. Use your team domain as the issuer, the Access certs endpoint for JWKS, and your application's AUD tag as the audience. Access does not send a name claim, so ShipLean names new users after the part of their email address before `@`.
+Cloudflare Access sends the signed application JWT in `Cf-Access-Jwt-Assertion`. Use your team domain as the issuer, the Access certs endpoint for JWKS, and your application's AUD tag as the audience. Access does not send a name claim, so ShipLean names new users after the part of their email address before `@`, tidied so that `joel.dickson` becomes `Joel Dickson`.
 
 Create Access policies for the bypass paths in `cloudflare-access.md`, including `/api/uploads/*` and `/api/downloads/*`. A bypass means those paths do not require a user login at Access. The backend must stay private, and ShipLean still applies its own endpoint checks. Cloudflare recommends validating the assertion header against the signing keys published at the certs URL.
 
