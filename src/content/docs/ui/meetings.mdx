@@ -5,7 +5,7 @@ sidebar:
   order: 26.7
 ---
 
-A meeting is a project-level record: a title, a start time, and optionally a duration, a source, a transcript, a summary, attendees, attachments, a discussion, and links to work items, other meetings and web pages. It is not a work item. It has no state, estimate, assignee, priority or sprint, and it never appears on a board, in a backlog, in sprint status, in metrics or in `find_work_to_pick_up`.
+A meeting is a project-level record: a title, a start time, and optionally a duration, a source, an external ID, a transcript, a summary, attendees, attachments, a discussion, and links to work items, other meetings and web pages. It is not a work item. It has no state, estimate, assignee, priority or sprint, and it never appears on a board, in a backlog, in sprint status, in metrics or in `find_work_to_pick_up`.
 
 Most teams already transcribe their meetings. Meetings brings the transcript into the project, next to the work it explains, so you and your agents can trace a decision back to the conversation.
 
@@ -36,12 +36,15 @@ The workflow has two stages, and each step works on its own.
 | Title | Required. |
 | Started at | Required. Stored in UTC and shown in your time zone. |
 | Duration | Optional. |
-| Source | Optional free text, such as Plaud, Teams, Zoom or manual. |
+| Source | Optional. One of `plaud` or `other`, in any case when sent by an agent. An empty value clears it, and any other value is refused with a `validation` error. Shown as Plaud or Other. |
+| External ID | Optional, at most 255 characters. The meeting's ID in the tool it came from, such as a Plaud file ID (`f_…`). Only one live meeting in a project can have a given ID. |
 | Transcript | Optional text with speaker names, kept exactly as the transcription tool gave it. ShipLean does not parse it. |
 | Summary | Optional Markdown. |
 | Attendees | Members or plain text names. |
 | Attachments | Files and Markdown, as on a work item. |
 | Links | The Links section, to work items, other meetings and web pages. |
+
+A second meeting with an external ID the project already uses is refused with a 409 `external_id_taken` error that names the existing meeting. This lets an import check for a meeting before it adds one: `list_meetings` takes an `external_id` filter that matches exactly. An empty external ID removes it.
 
 A meeting gets a key from the project's usual sequence, such as `SHIP-2400`. Opening `/items/SHIP-2400` for a meeting key takes you to the meeting page.
 
@@ -51,7 +54,7 @@ The Meetings page lists meetings newest first, grouped by week. Each row shows t
 
 There is no button to add a meeting in the app. Meetings come in through an agent, and an empty Meetings page shows a prompt you can copy and give to your agent.
 
-A meeting page has a header with the date, time, length, source and who added it. **Edit details** changes the title, the start date and time (in your time zone), the length and the source; clear the source field to remove it. **Copy link** copies the meeting's address. The main column has the summary, the transcript in a collapsible section, and the discussion. The side column has the attendees, links, attachments and history. On a phone the page is one column: summary, attendees, links, files, transcript, discussion, history.
+A meeting page has a header with the date, time, length, source, external ID and who added it. When the source is Plaud and the meeting has an external ID, the header shows an **Open in Plaud ↗** link to the recording. Other sources have no link. **Edit details** changes the title, the start date and time (in your time zone), the length, the source (None, Plaud or Other) and the external ID. **Copy link** copies the meeting's address. The main column has the summary, the transcript in a collapsible section, and the discussion. The side column has the attendees, links, attachments and history. On a phone the page is one column: summary, attendees, links, files, transcript, discussion, history.
 
 - **Not linked yet.** A meeting with no links shows a "Not linked to any work yet." banner with **+ Add link** and a reminder of the processing steps. It goes away when the meeting gets its first link.
 - **Transcript.** When the transcript's lines start with a time and a speaker, such as `[00:04:12] Priya:`, it shows in three columns: time, speaker and text. Speakers who aren't members are shown muted. Any other transcript shows as plain text. This changes only the display; the stored text stays exactly as uploaded.
@@ -99,10 +102,12 @@ Four tools work with meetings. See the [tool reference](/agents/tools/) for scop
 
 | Tool | What it does |
 | --- | --- |
-| `add_meeting` | Adds a meeting with a title and start time, and optionally a duration, source, transcript, summary and attendee names. It returns the key, the open URL and the attendee match report. It creates no links. Send a large transcript through `create_payload_upload`. |
+| `add_meeting` | Adds a meeting with a title and start time, and optionally a duration, source, external ID, transcript, summary and attendee names. It returns the key, the open URL and the attendee match report. It creates no links. Send a large transcript through `create_payload_upload`. |
 | `get_meeting` | Returns the fields, attendees, links and attachments of a meeting. The transcript is included only when you ask with `include_transcript`, because transcripts are long. |
-| `list_meetings` | Lists a project's meetings, with the page's filters: from, to, attendee, unlinked and words. |
-| `update_meeting` | Changes a meeting's title, start time, summary, transcript or attendees. A transcript or summary change is a hard overwrite, and the result confirms it. |
+| `list_meetings` | Lists a project's meetings, with the page's filters (from, to, attendee, unlinked and words) and an exact `external_id` filter. |
+| `update_meeting` | Changes a meeting's title, start time, duration, source, external ID, summary, transcript or attendees. A transcript or summary change is a hard overwrite, and the result confirms it. |
+
+`add_meeting` and `update_meeting` also take `source` and `external_id`. Both tools tell the agent how to write the summary: record what the meeting concluded, not the conversation, since the transcript keeps the conversation. The order is a title line with the date, one to three sentences on what was settled, attendees, decisions as one-line facts, action items grouped by owner, open questions, and notes with one bullet per topic. Empty sections are left out. The guidance also asks for neutral wording and says there is no length limit.
 
 The tools `link`, `attach_file`, `attach_markdown`, `read_attachment` and `comment` accept a meeting key. `get_work_item` lists the title, date and summary of each meeting linked to an item, and so does `get_brief` for items in a plan. Neither includes the transcript.
 

@@ -43,7 +43,7 @@ Above the key dates, four figures sum up the Feature. A caption beside them give
 
 The chart has one row for each Story or Bug and each task, whether or not it has started. The left column heads read **STORY · TASK** and **TOOK**. Each row has a type badge (S for Story, T for Task, B for Bug), the assignee's avatar with an AI chip for an agent, and a dot after the title when the task is on the critical path. **TOOK** is how long the item took, or **No start** when it has no start recorded.
 
-The axis shows calendar days in the server's time zone (UTC in the published image), not the zone in your [profile](/ui/profile/). Sprint names run across the top and weekends are shaded. In **Fit** zoom the axis is labelled by week, with the date of each Monday. A running Feature has a blue dashed **Now** line.
+The axis shows calendar days in the server's time zone (UTC in the published image), not the zone in your [profile](/ui/profile/). Sprint names run across the top and weekends are shaded. In **Fit** zoom the axis is labelled by week, with the date of each Monday. The axis ends on the day of the last thing drawn on a bar row: a bar's end, a diamond, a review or a commit. It runs on to now only while a task is in flight, and only then does a blue dashed **Now** line appear. A Feature that is still open but has no task in flight ends where its work ended, with no Now line.
 
 An item that has not started is a row with no bar. A not-started task sits under its Story. A not-started Story or Bug comes after the started ones.
 
@@ -115,8 +115,11 @@ With a task selected, the rail shows:
 - **Reviewed**, the time of its first review. It is left out when there is none.
 - **Last commit**, when its last commit was made.
 - **History.** Each state it was in, when it entered it and how long it stayed, with a coloured dot for each state. Blocked time appears as **Blocked**.
-- **Reviews.** Each round with a dot for its verdict, who gave it, when, and the note.- **Waited on.** The tasks it waited for, with the wait.
+- **Reviews.** Each round with a dot for its verdict, who gave it, when, and the note.
+- **Waited on.** The tasks it waited for, with the wait.
 - **Held up.** The tasks that waited for it. A task that blocked it is marked "(blocked it)".
+
+With [Inspection](/ui/inspection/) on for the project, the rail also has an **Agent runs** section for the selected task. Each run is a link to its run page, newest first, headed by the agent's name, then its start, how long it took and its token count. A run with errors shows the number in red. When there is nothing to list, the section says "None found in the last N days." (N is the trace store's retention) or, when the trace store can't be reached, "Can't reach the trace store right now."
 
 An **Open** button, such as **Open SHIP-192**, opens the task. A back link, **Reading the chart**, clears the selection.
 
