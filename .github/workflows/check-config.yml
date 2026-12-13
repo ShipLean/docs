@@ -29,4 +29,8 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm test:config
-      - run: pnpm check:config product-main/README.md
+      # The settings table is moving from the product README to docs/configuration.md. Read whichever has it.
+      - run: |
+          table=product-main/docs/configuration.md
+          [ -f "$table" ] || table=product-main/README.md
+          pnpm check:config "$table"
