@@ -2,22 +2,22 @@
 title: "Design review"
 description: "Mark an HTML page on a Feature as a design, answer its choices, comment on its parts, and send them to an agent that makes the next version."
 sidebar:
-  order: 20
+  order: 19.5
 ---
 
 A design is an HTML page on a Feature that people review before it is built. You answer the decisions and questions it names, comment on any part of it, and, with an agent connected, send those to the agent, which makes the next version.
 
 ## Turn it on
 
-A project admin opens **Settings › General** and ticks **Let people review designs in** your project, under **Design review**. It is off until an admin turns it on, and it needs **Design** to be on first. Turning it off hides the comments and keeps them.
+A project admin opens **Settings › General** and ticks **Let people review designs in `<project key>`**, under **Design review**. It is off until an admin turns it on, and it needs **Design** to be on first. Turning it off hides the comments and keeps them.
 
 ## Mark a page as a design
 
-Attach an HTML page to a Feature and tick **Design** in the attach dialog. It is a separate mark from **Screen mock-up**, and a page can have both. Attach a file with the same name again and it becomes the next version; the dialog says "becomes v2" and keeps the mark ticked. An agent can set the mark with `attach_file` or `mark_attachment`.
+Attach an HTML page to a Feature and tick **This is a design to review** in the attach dialog. It is a separate mark from **These are screen mock-ups**, and a page can have both. Attach a file with the same name again and it becomes the next version; the dialog says "becomes v2" and keeps the mark ticked. An agent can set the mark with `attach_file` or `mark_attachment`.
 
 ## Open it
 
-Open **Design › Mock-ups** and choose the page, or use the Feature's mock-up strip. Each design shows its open comments and how many choices are still to answer. The review panel sits beside the page, with three tabs: **Answers**, **Comments** and **Agent**. On a phone the panel opens as a sheet.
+Open **Design › Mock-ups** and choose the page, or use the Feature's mock-up strip. Each design shows its open comments and how many choices are still to answer. The review panel sits beside the page, with the tabs **Answers** and **Comments**, and **Agent** when the project has an agent connection. On a phone the panel opens as a sheet.
 
 ## Answer a choice
 
@@ -44,4 +44,4 @@ When the project has an agent connection, the **Agent** tab has **Send to agent*
 
 ## Agents and design review
 
-An agent can read a design with `design_review` and answer its comments with `reply_to_design`; the `planning_guide` part `design` tells an agent how to make a design people can review. Both tools refuse with `design_review_disabled` when design review is off. See [Agent tools](/agents/tools/) and [Prompts](/agents/prompts/).
+An agent can read a design with `design_review` and answer its comments with `reply_to_design`; the `planning_guide` part `design` tells an agent how to make a design people can review. Both tools refuse with `design_review_disabled` when design review is off. See the [Tool reference](/agents/tools/) and [Prompts](/agents/prompts/).
