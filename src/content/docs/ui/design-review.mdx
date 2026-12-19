@@ -1,0 +1,47 @@
+---
+title: "Design review"
+description: "Mark an HTML page on a Feature as a design, answer its choices, comment on its parts, and send them to an agent that makes the next version."
+sidebar:
+  order: 20
+---
+
+A design is an HTML page on a Feature that people review before it is built. You answer the decisions and questions it names, comment on any part of it, and, with an agent connected, send those to the agent, which makes the next version.
+
+## Turn it on
+
+A project admin opens **Settings › General** and ticks **Let people review designs in** your project, under **Design review**. It is off until an admin turns it on, and it needs **Design** to be on first. Turning it off hides the comments and keeps them.
+
+## Mark a page as a design
+
+Attach an HTML page to a Feature and tick **Design** in the attach dialog. It is a separate mark from **Screen mock-up**, and a page can have both. Attach a file with the same name again and it becomes the next version; the dialog says "becomes v2" and keeps the mark ticked. An agent can set the mark with `attach_file` or `mark_attachment`.
+
+## Open it
+
+Open **Design › Mock-ups** and choose the page, or use the Feature's mock-up strip. Each design shows its open comments and how many choices are still to answer. The review panel sits beside the page, with three tabs: **Answers**, **Comments** and **Agent**. On a phone the panel opens as a sheet.
+
+## Answer a choice
+
+When the page names a decision or question on the Feature, pick an option on the page. The pick waits in **Answers** until you press **Confirm**. It is then recorded on that decision or question, as the version you were looking at. A pick that names nothing goes to the agent with the next batch. A decision or question that is already settled shows as answered and offers no Confirm; to change a settled decision, use **Change** on the Feature.
+
+## Comment on a part
+
+Click any part of the design. A card opens beside it where you write the comment, and a numbered pin marks the part. Buttons, forms and links on the page still work as normal. The **Comments** tab lists every comment; choose one to scroll the design to it. You can reply, resolve a comment and open it again.
+
+If a new version no longer has the part a comment was about, the comment is listed as outdated, with the words it quoted.
+
+## When a new version arrives
+
+The page swaps in and keeps your place. If you are writing a comment or have an answer waiting for Confirm, it waits and shows a button instead.
+
+## Send to the agent
+
+When the project has an agent connection, the **Agent** tab has **Send to agent**. A batch holds everything new since the last one, from everyone; older open comments are listed, unticked. Untick anything to leave it out, and add a message if you like. The batch is sent as you.
+
+- The agent makes the next version and answers each comment. If it made the change, it resolves the comment; if it did not, the comment stays open with its reply.
+- One agent session stays open per design, and waits between batches. **End session** closes it.
+- While it works on a batch, another person's items wait for the next one: "The agent is working on a batch. Your items wait for the next one."
+- If you are not allowed to use the agent, the tab shows why. An admin of the agent relay adds you to its allowed users.
+
+## Agents and design review
+
+An agent can read a design with `design_review` and answer its comments with `reply_to_design`; the `planning_guide` part `design` tells an agent how to make a design people can review. Both tools refuse with `design_review_disabled` when design review is off. See [Agent tools](/agents/tools/) and [Prompts](/agents/prompts/).

@@ -111,6 +111,10 @@ export const sidebar = [
         "link": "/ui/features/"
       },
       {
+        "label": "Design review",
+        "link": "/ui/design-review/"
+      },
+      {
         "label": "Boards",
         "link": "/ui/boards/"
       },
