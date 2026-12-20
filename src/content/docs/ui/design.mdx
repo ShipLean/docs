@@ -1,0 +1,230 @@
+---
+title: "Design"
+description: "Turn on Design, mark screen mock-ups on Features, and see how complete the repository's design system is: its tier, checks, colours, logo and type."
+sidebar:
+  order: 19.4
+---
+
+import ProductShot from '@/components/ProductShot.astro';
+
+Design has three pages in the side menu: **Overview**, **Tokens** and **Mock-ups**. Overview and Tokens read the design system that lives in the project's own repository. Mock-ups lists the pictures and HTML pages on the project's Features that people have marked as screen mock-ups. To comment on an HTML page and send the comments to an agent, see [Design review](/ui/design-review/).
+
+## Turn Design on
+
+A project admin opens **Settings › General** and ticks **Show the design system in** the project key, in the **Design** section. It is off for every project until an admin turns it on. Save your changes from the settings header.
+
+<ProductShot name="design-settings" alt="The Design section of General settings. Show the design system in SHIP is ticked. Let people review designs in SHIP is not." />
+
+With Design on, **Design** appears in the side menu after Boards, and the `design_system` and `design_mockups` tools work for agents. With it off, those pages show "Design is turned off for" the project key, and the two tools answer `design_disabled`. Turning it off deletes nothing: mock-ups stay on their Features. Marking a file as a screen mock-up works either way.
+
+Overview and Tokens also need a repository. Set it in **Settings › General** under **Agent**, with the **Repository URL** and the **Base branch** ShipLean reads from. The branch is `main` when you leave it empty. The repository must be on GitHub or GitLab, and the instance's token for that host must be able to read it. See [GitHub and GitLab integrations](/start/integrations/#show-task-changes-from-github-and-gitlab). Until a repository is set, both pages say "No repository set" and offer **Open Settings**.
+
+## Mark a file as a screen mock-up
+
+Only a picture or an HTML page on a Feature can be a screen mock-up. There are three ways to mark one:
+
+- **When you attach it.** Tick **These are screen mock-ups** in the attach dialog. The dialog adds "They show on this Feature and under Design › Mock-ups."
+- **On a file already attached.** In the Feature's attachments, press the ▣ button on the file to switch the mark on or off. Marked files are listed in their own group.
+- **From an agent.** `attach_file` takes `screen_mockup`, and `mark_attachment` marks or unmarks files by name without changing them. `design_mockups` with `unmarked` set lists the files that have no mark yet.
+
+Name light and dark versions of a picture so they differ only in the word `light` or `dark`, set off by `.`, `-` or `_`, such as `setup-light.png` and `setup-dark.png`. ShipLean pairs them as one screen and shows the one that matches your theme.
+
+## On the Feature
+
+A Feature with marked files shows a **Mock-ups** strip. It has the first seven screens, a **+ Add mock-ups** button that opens the attach dialog with the mock-up tick already on, and **Open**, which goes to the Feature's page under Design › Mock-ups. Beside the title it counts the screens and pages, such as "19 screens and 1 page". The strip shows only when Design is on and the Feature has at least one marked file. On a phone, the Feature has a **Mock-ups** chip instead.
+
+## Design › Mock-ups
+
+<ProductShot name="design-mockups" alt="Design, Mock-ups. A label filter reads All 20, Proposed 2, In progress 1, Shipped 16 and Dropped 1. Below it, one row per Feature with its label, key, title, counts and a film of its first screens." />
+
+The list has one row for each Feature that has marked files. It shows the Feature's key and title, how many screens and pages it has, when the last one was added, and a film of its first screens. The label on each row comes from the Feature's state:
+
+| Label | The Feature's state is in |
+|---|---|
+| Proposed | Proposed |
+| In progress | In progress or Resolved |
+| Shipped | Completed |
+| Dropped | Removed |
+
+The buttons above the list filter by label, with a count on each. Only labels that have rows get a button, and a phone shows only **All**. Rows for Shipped and Dropped Features have a shorter film, and Dropped is faded. Choose a row's title to open the Feature's mock-ups. HTML pages run in a sandboxed frame, and a **Pictures** view pairs the light and dark pictures. With no marked files the page says "No mock-ups yet."
+
+## Overview
+
+<ProductShot name="design-overview" alt="Design, Overview. A bar names the design system, its tier DS1 Tokens and the repository, branch and commit it was read from. Below are the logo and palette, four tier buttons and the checks of DS2." />
+
+Overview says how complete the design system is. From top to bottom:
+
+- **The bar** has the system's name, its tier, the repository, the branch and commit it was read from, and when. **Read again** reads the repository now.
+- **The look** is the logo on the system's own background colour, the first paragraph under the first heading of `design/README.md`, and a strip of the main colours in your theme.
+- **The headline** is the tier earned, such as "DS1 Tokens", or "Below DS1", with a line on what stops the next tier: "1 check fails and 1 isn't reported before it reaches DS2."
+- **Four tier buttons**, DS1 Tokens, DS2 Reference, DS3 Components and DS4 Enforced, each with passed over total and one mark per check. Choose one to list its checks.
+- **The checks of that tier.** Each row has the check's number and name, its result, and what ShipLean found.
+- **For agents**, in a column on the right, lists the files an agent working in that repository already has, says that an agent working anywhere else gets their contents, and offers a prompt to try with **Copy prompt**. Under it, **Source** links the repository, manifest and commit, and **Change in Settings** goes to General.
+
+A check's result is one of:
+
+| Result | Meaning |
+|---|---|
+| Pass | ShipLean checked it and it holds. |
+| Fail | ShipLean checked it and it doesn't. |
+| Claimed | A person has to judge this, and the manifest's `tier` says it holds. It counts as a pass, but with its own mark so it never looks checked. |
+| Not reported | ShipLean can't tell, or doesn't check this yet. It doesn't count as a pass. |
+
+### Add a failing check to the backlog
+
+A failing check has two buttons. **Copy fix prompt** copies a prompt you can give an agent that has the repository open. **Add to backlog** makes a Story named "Design check 2.2: Current screens", for example. Its description holds what ShipLean found, the rule and the fix prompt. Any project member can add one.
+
+While a Story for that check is open, the button is replaced by a link to it, "SHIP-123 in the backlog". Two clicks at once make one Story. Once the Story is Completed or Removed, a check that still fails can have a new one.
+
+## Tokens
+
+<ProductShot name="design-tokens" alt="Design, Tokens. A table of colour roles with the repository's token names, light and dark values and contrast. To the right are the logo, the type scale, the space scale and radius." />
+
+Tokens shows what the manifest points at. **Colour roles** lists each role with the repository's own token name, its light and dark colour, and the contrast ratio in each theme. Optional roles are labelled. Next to it are the **Logo** files, the **Type** sizes in the repository's body font, **Space**, and **Radius** with its shadows. **Copy tokens.css** in the bar copies the repository's tokens file; it is hidden on a phone.
+
+## The manifest
+
+ShipLean looks for `design/design-system.json` on the project's base branch. The manifest says where the tokens, logo and screenshots are, and which of the repository's token names play which role. Without it, an agent has to search the repository and guess. Overview offers a prompt to copy for an agent to write one.
+
+This small manifest passes every DS1 check. It claims no tier above 1, and it names no logo or screens, so DS2 fails until you add them.
+
+```json title="design/design-system.json"
+{
+  "name": "Example",
+  "tier": 1,
+  "tokens": "design/tokens.css",
+  "roles": {
+    "background": "--color-bg",
+    "card": "--color-card",
+    "foreground": "--color-text",
+    "muted-foreground": "--color-text-muted",
+    "border": "--color-line",
+    "primary": "--color-brand",
+    "primary-foreground": "--color-on-brand",
+    "destructive": "--color-danger",
+    "success": "--color-ok",
+    "warning": "--color-warn",
+    "ring": "--color-brand",
+    "font-body": "--font-sans",
+    "font-mono": "--font-mono"
+  },
+  "scales": {
+    "type": ["--text-sm", "--text-md", "--text-lg", "--text-xl"],
+    "space": ["--space-1", "--space-2", "--space-3", "--space-4"],
+    "radius": ["--radius-md"],
+    "shadow": ["--shadow-raised"]
+  }
+}
+```
+
+The tokens file it names is plain CSS custom properties. Light is on `:root`. Dark appears twice, with the same names: under `prefers-color-scheme` guarded by `:not([data-theme="light"])`, and under `[data-theme="dark"]`, so a page can force either theme.
+
+```css title="design/tokens.css"
+:root {
+  --color-bg: #ffffff;
+  --color-card: #f6f7f9;
+  --color-text: #1a1d23;
+  --color-text-muted: #596273;
+  --color-line: #d5d9e0;
+  --color-brand: #2563c9;
+  --color-on-brand: #ffffff;
+  --color-danger: #c2353b;
+  --color-ok: #2e7d32;
+  --color-warn: #8a5a00;
+  --font-sans: Inter, system-ui, sans-serif;
+  --font-mono: ui-monospace, Menlo, monospace;
+  --text-sm: 13px;
+  --text-md: 15px;
+  --text-lg: 18px;
+  --text-xl: 22px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --radius-md: 8px;
+  --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-bg: #12151a;
+    --color-card: #1b1f26;
+    --color-text: #e8eaee;
+    --color-text-muted: #9aa3b2;
+    --color-line: #2d333d;
+    --color-brand: #6a9bf0;
+    --color-on-brand: #12151a;
+    --color-danger: #ff8a80;
+    --color-ok: #4cc38a;
+    --color-warn: #e0b24f;
+  }
+}
+
+:root[data-theme="dark"] {
+  --color-bg: #12151a;
+  --color-card: #1b1f26;
+  --color-text: #e8eaee;
+  --color-text-muted: #9aa3b2;
+  --color-line: #2d333d;
+  --color-brand: #6a9bf0;
+  --color-on-brand: #12151a;
+  --color-danger: #ff8a80;
+  --color-ok: #4cc38a;
+  --color-warn: #e0b24f;
+}
+```
+
+Two more files finish DS1. `design/README.md` must name the tokens file, and an `AGENTS.md` or `CLAUDE.md` at the root must mention `design/README.md`.
+
+What each key does:
+
+- `tokens` is the one CSS file ShipLean reads values from. It must end in `.css`.
+- `roles` maps role names to the repository's own tokens. The 11 required colour roles and two fonts are in the example. `muted` (a quiet background) and `accent` with `accent-foreground` (a hover or selected background and its text) are optional. `accent` needs `accent-foreground`. Note that `muted` and `accent` are backgrounds here, so a repository's own `--color-muted` text colour maps to `muted-foreground`.
+- `scales` lists the repository's tokens for `type`, `space`, `radius` and `shadow`, smallest first. It needs at least four `type`, four `space` and one `radius`, and a `shadow` list, which may be empty. Type, space and radius values must be in `px`.
+- `tier` is the tier the repository claims, from 0 to 4. It decides only the checks a person has to judge.
+- `logo` takes `mark`, `mark-dark`, `lockup-light`, `lockup-dark`, `mono` and `favicon`, each an `.svg` file. DS2 wants all six.
+- `screens` maps a surface name to a list of folders of screenshots of the built app, for example `"web": ["src/Client/screenshots"]`.
+- `components` and `app.<surface>.theme` name more paths. ShipLean checks that they exist.
+
+Unknown keys are ignored. Every path must stay inside the repository. A folder may be written with one trailing slash.
+
+## Tiers and checks
+
+A tier is complete when all its checks pass or are claimed. The headline is the highest tier that is complete along with every tier below it. Each tier button still shows its own count, so work on a higher tier stays visible while a lower one has a gap.
+
+| Tier | Checks | What ShipLean does today |
+|---|---|---|
+| DS1 Tokens | 1.1 Manifest, 1.2 Front door, 1.3 Plain CSS, 1.4 Both themes, 1.5 Roles covered, 1.6 Scales covered, 1.7 Values can be read, 1.8 Contrast, 1.9 Agent pointer | Checks all nine. |
+| DS2 Reference | 2.1 Logo, 2.2 Current screens, 2.3 Both themes, 2.4 Main screens covered | Checks 2.1 to 2.3. 2.4 is claimed when `tier` is 2 or more. |
+| DS3 Components | 3.1 Inventory, 3.2 Gallery, 3.3 Usage rules, 3.4 Tokens only, 3.5 Motion and density | 3.1 and 3.2 are Not reported. 3.3 to 3.5 are claimed when `tier` is 3 or more. |
+| DS4 Enforced | 4.1 to 4.6, from lint rules to usage lines that compile | All Not reported. ShipLean doesn't read CI results yet. |
+
+Some rules that catch people out:
+
+- **1.1** fails when a path the manifest names doesn't exist.
+- **1.3** fails on `@theme`, `@tailwind`, `@apply` or a preprocessor variable in the tokens file, or when it has no custom property on `:root`.
+- **1.7** needs every mapped token to resolve to a literal in both themes. A `var()` pointing at another token in the file is fine. `calc()` and `color-mix()` are not.
+- **1.8** measures `foreground` and `muted-foreground` on `background` and `card`, and `primary-foreground` on `primary`, against 4.5:1. `primary`, `destructive`, `success`, `warning` and `ring` on `background` and `card` need 3:1. It reads hex, `rgb()` and `hsl()` colours only. With any other format it says Not reported.
+- **2.1** fails when a lockup holds live `<text>`: outline the text so no font is needed.
+- **2.3** pairs a picture with its other theme by the word `light` or `dark` in its name.
+
+The full standard, with the reasons behind it, is in the product repository at `docs/design-system.md`.
+
+## When the manifest breaks or the repository can't be read
+
+ShipLean keeps the last good reading and says what is wrong instead of blanking the page.
+
+- **A manifest that can't be read.** A missing tokens file, invalid JSON or a path outside the repository, for example. With an earlier reading, a note under the bar says "The newest manifest can't be read." with the reason, the commit of the copy it still shows, and **Open the file**. The tier pill and the checks come from that older copy. With no earlier reading, the page is a card: "The design system file can't be read", the reason, and a prompt to copy.
+- **A repository with no manifest.** The page says "No design system found yet", names the file and the branch it looked on, and offers **Copy prompt** and **Read the standard**.
+- **A repository ShipLean can't reach.** With an earlier reading the note says "ShipLean can't reach the repository." and shows the last good copy. Without one the card says "Can't reach the repository" and asks you to check that it exists and that the instance's GitHub or GitLab token can read it.
+- **Not read yet.** A new setup shows "Not read yet" with **Read now**.
+
+## How often it reads
+
+ShipLean checks each project every 10 minutes, on the project's base branch. If the branch hasn't moved since the last reading, it keeps that reading and reads no files. **Read again** reads now. Overview's **Source** list says "Every 10 minutes".
+
+When the repository can't be reached, ShipLean waits an hour before it tries again. If the code host answers that ShipLean is making too many requests, every project on that host waits until the host says it allows reads again, or 15 minutes if it doesn't say. Read again can't get past that wait.
+
+## Agents and Design
+
+`design_system` gives an agent the project's tier, the design files and the failing checks before it writes UI code. With the project's own repository it returns file paths. For another repository, or with `contents` set, it returns the role map, the scales, the tokens CSS and the README. `design_mockups` lists a Feature's marked files with download links, and `mark_attachment` marks them. See the [Tool reference](/agents/tools/).
