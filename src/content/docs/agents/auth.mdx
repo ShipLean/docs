@@ -65,6 +65,30 @@ ShipLean finds or creates the user from the email. A usable email header takes p
 This header is only an identity claim. It does not authenticate itself. Use this mode only when the gateway strips and sets the header, and clients cannot reach `/mcp` directly with a header they chose. Keep the ShipLean endpoint on a network the gateway controls.
 :::
 
+## Map a gateway agent to a person
+
+The email header suits a gateway that signs people in. Some callers are not people: an automation that the gateway has authenticated, such as a meeting router that files meetings. For those, ShipLean can map an agent name to a person, so that the person's membership applies and the history shows which agent did the work.
+
+Set both of these, and ShipLean turns the mapping on:
+
+```sh
+SHIPLEAN_MCP_GATEWAY_AGENT_HEADER=x-mcp-forwarded-for
+SHIPLEAN_MCP_GATEWAY_AGENTS=meeting-router=alex@example.com,report-bot=sam@example.com
+```
+
+The gateway strips any `x-mcp-forwarded-for` the client sends, then sets it to the name of the agent it has authenticated. ShipLean looks up the name:
+
+- **A name in the list.** The request is that agent's person, with read, write and plan access. Edits and comments carry the agent's name, shown as `meeting-router (mcp-gateway)`, so the person and the automation can be told apart in history. Normal project membership still applies, and the person cannot see a project they aren't in.
+- **A name that isn't in the list, an empty header or a repeated header.** The request is refused with `403`. ShipLean never falls back to the bearer token, even if the request carries a valid one.
+- **No agent header at all.** A valid ShipLean bearer token works as usual.
+- **A mapped person who is disabled.** The request is refused with `403`.
+
+Names match exactly, including case. If `SHIPLEAN_MCP_GATEWAY_EMAIL_HEADER` is set too and the request has a usable email in it, the email wins and the agent header is not read. If the agent header setting is unset or blank, ShipLean ignores the header, and `SHIPLEAN_MCP_GATEWAY_AGENTS` does nothing. A pair that is malformed, an email that isn't usable or a repeated name stops ShipLean at startup. The agent names are logged at startup. Emails and header values are not.
+
+:::caution[Trust boundary]
+Like the email header, this header is only a claim. Set it only when your gateway writes it and removes any copy that a client sent, and clients can't reach `/mcp` directly. A client that can set it can act as any person on the list.
+:::
+
 ## Compare the options
 
 | | OAuth agent | Trusted gateway header |

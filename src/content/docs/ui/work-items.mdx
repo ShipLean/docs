@@ -13,7 +13,7 @@ Open an item from a backlog, board or link to see its fields, description, child
 ## Address
 
 - Item: `/p/:key/items/:itemKey`.
-- Attachment: `/p/:key/items/:itemKey/attachments/:attachmentId`.
+- Attachment: `/p/:key/items/:itemKey/attachments/:attachmentId`. A Markdown file, a video and an HTML page each open here. See [Attach files and read history](#attach-files-and-read-history).
 - You can also open an item in a modal over a project screen by adding `?item=:itemKey` to that screen's address.
 
 ## Overview
@@ -29,6 +29,10 @@ Choose a value from a field menu, or edit the title or Markdown section. A chang
 For Description or Repro steps, choose **Edit** to open the Markdown toolbar. Use the toolbar for formatting such as bold text, lists, links, and code. Choose **View** to read the rendered Markdown. Pasted images become attachments. If your draft includes an external image, ShipLean asks before saving it.
 
 <Shot name="ui-work-items-markdown" alt="Markdown description open in the editor with its formatting toolbar." />
+
+**Item keys are links.** In the rendered Description of a Story or a Task, a key from the same project, such as `SHIP-172`, is a link to that item. A plain click opens the item over the screen you are on, and **Back** returns to the item you came from. A click with Ctrl, ⌘ or Shift, or a middle click, opens the item's own page, and you can copy the link. The saved Markdown doesn't change: the key stays plain text in **Edit**. Keys in code, inside an existing link or from another project stay text, and so does the item's own key. Bugs, Features and Epics don't link keys in their text.
+
+A Feature's **Back to Features backlog** link at the top of the page returns to the Features backlog. Other items go back to the Stories backlog, unless you opened the item from a link that says where Back goes, such as a sprint's Demo tab.
 
 ## Action items
 
@@ -92,9 +96,33 @@ To say which Task introduced a bug, open the Bug and choose **+ Caused by** in *
 
 ## Attach files and read history
 
-Use the side rail to upload an attachment or open one already there. Markdown attachments open on their own attachment page. Images open in a preview. Other files download. You can remove an attachment from the rail. Attachments stay with the item and can hold research notes, plans, and supporting files.
+Use the side rail to upload an attachment or open one already there. What happens when you open it depends on the file:
 
-On the attachment page, **Edit** opens the file in the same editor as a description. **Save** replaces the file under the same name, and the old copy is kept as a soft-deleted version. A fenced `mermaid` code block, such as a sequence diagram, is drawn as a diagram in attachments, descriptions and comments.
+- **Markdown** opens on its own attachment page.
+- **A video** (MP4, WebM or MOV) plays on its own page. See [Videos](#videos).
+- **An HTML page** (`.html` or `.htm`) opens rendered, in a sandbox. See [HTML pages](#html-pages).
+- **An image** opens in a preview.
+- **Any other file** downloads.
+
+You can remove an attachment from the rail. Attachments stay with the item and can hold research notes, plans, and supporting files.
+
+On a Markdown attachment's page, **Edit** opens the file in the same editor as a description. **Save** replaces the file under the same name, and the old copy is kept as a soft-deleted version. A fenced `mermaid` code block, such as a sequence diagram, is drawn as a diagram in attachments, descriptions and comments. On a wide screen the rendered file and its source both use all the width beside the side panel, so a table with many columns has room, and a very wide window gives plain paragraphs long lines. A small table still sizes to its content. A phone is laid out as before.
+
+### Videos
+
+In the item's Attachments list and in a Feature's attachments rail, a video's row is marked ▶ and opens the video's page. The rail has a **Videos** group between Markdown and Images. **Download** stays in the page header.
+
+The page has a player that never starts by itself. It has seek, speed, picture in picture, fullscreen and keyboard shortcuts. Beside it, or under it on a phone, are **About this video** (type, length, picture size, file size and who uploaded it and when), **Videos on** the item's key, which lists the item's other videos so you can move between them, and **What plays here**.
+
+MP4, WebM and MOV play. H.264, VP9 and AV1 play in every browser. HEVC (H.265), the iPhone's default, may not play in Chrome or Firefox. ShipLean doesn't convert videos. When your browser can't decode a file, the page says **This browser can't play this video** and offers a **Download** button. Download it to watch it in a video app, or re-export it as H.264 MP4. A MOV is served as MP4, so the browser doesn't refuse it for its container.
+
+A video an agent publishes to YouTube shows its send state on its row in the list. See [Publish any video from a work item](/start/guides/sprint-demos/#publish-any-video-from-a-work-item). A sprint demo's video plays on the sprint's [Demo tab](/start/guides/sprint-demos/), with its chapters and script.
+
+### HTML pages
+
+An HTML attachment, such as a sketch of how something could work, opens inside ShipLean instead of downloading. The page's header links back to the item, shows the file's name and facts, and has **Open in a tab** (on a wide screen) and **Download**.
+
+The file runs in a sandbox. Its scripts run, but they have no access to your ShipLean session: they can't read its cookies, its storage or the page around them. Only a member of the project can open it. The sandbox stays in force in the new tab, which uses a short-lived address, so open it again from the item if it stops working.
 
 The **History** section lists saved revisions with who changed the item, when, and the fields that changed. The header also shows who created and last changed the item, and the current revision. Discussion comments are separate from revision history.
 

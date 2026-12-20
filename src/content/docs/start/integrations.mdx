@@ -1,11 +1,11 @@
 ---
 title: "Integrations"
-description: "Connect GitHub and GitLab link cards, receive pull request webhooks, and export logs and telemetry."
+description: "Connect GitHub and GitLab link cards, receive pull request webhooks, link meetings to ScribeWorks recordings, and export logs and telemetry."
 sidebar:
   order: 9
 ---
 
-Connect GitHub or GitLab to show live pull request, merge request, and issue details on Feature links. Webhooks can add pull or merge request links to Stories, Tasks, Bugs, and Action items automatically. They also complete linked work when all requests are closed and at least one is merged. [Task changes](/ui/task-changes/) read commits from the same hosts. You can also send application logs to Seq.
+Connect GitHub or GitLab to show live pull request, merge request, and issue details on Feature links. Webhooks can add pull or merge request links to Stories, Tasks, Bugs, and Action items automatically. They also complete linked work when all requests are closed and at least one is merged. [Task changes](/ui/task-changes/) read commits from the same hosts. Meetings from ScribeWorks can link back to the recording. You can also send application logs to Seq.
 
 ## Connect GitHub and GitLab link cards
 
@@ -118,6 +118,10 @@ An item moves to its type's first Completed state when all pull or merge request
 If someone removes an auto-created link, ShipLean does not add it again. Removing the key from a title later also leaves the existing link in place. You can inspect webhook deliveries in each provider's delivery log.
 
 Each provider's endpoint accepts events from any repository or group that holds the right secret. ShipLean has no repository allowlist. Keep each secret private. To rotate a secret, change the matching environment variable. Each provider can be disabled on its own by unsetting its secret, after which its endpoint returns 404.
+
+## Link meetings to ScribeWorks recordings
+
+A [meeting](/ui/meetings/) can have ScribeWorks as its source. Set `SHIPLEAN_SCRIBEWORKS_URL` to your ScribeWorks server's address, such as `https://scribeworks.example.com`, and a meeting with that source and an external ID shows an **Open in ScribeWorks ↗** link to `<address>/recordings/<id>`. The setting is only an address: ShipLean makes no request to ScribeWorks and needs no token. There is no default and it can't be saved in Instance settings, so set it in the environment. Without it, the meeting has no link. A value that is not an absolute `http` or `https` address stops ShipLean at startup. See [the setting](/start/configuration/#shiplean_scribeworks_url).
 
 ## Send logs to Seq
 

@@ -1,13 +1,13 @@
 ---
 title: "Make and review sprint demos"
-description: "Configure an agent to create a narrated demo from a closed sprint, review the video, and optionally publish it to YouTube."
+description: "Configure an agent to create a narrated demo from a closed sprint, review the video, and optionally publish it, or any other video on a Story or Feature, to YouTube."
 sidebar:
   order: 16
 ---
 
 import ProductShot from '@/components/ProductShot.astro';
 
-A sprint demo is a short narrated video of what a sprint finished. An agent makes it from the sprint's own items, on its own machine, and sends it back to ShipLean. The sprint's Demo tab plays it, with its chapters, the features it covers and its script. ShipLean never renders video itself. See [Sprints](/ui/sprints/) for creating sprints and [the sprint backlog](/ui/sprint-backlog/) for closing one.
+A sprint demo is a short narrated video of what a sprint finished. An agent makes it from the sprint's own items, on its own machine, and sends it back to ShipLean. The sprint's Demo tab plays it, with its chapters, the features it covers and its script. ShipLean never renders video itself. See [Sprints](/ui/sprints/) for creating sprints and [the sprint backlog](/ui/sprint-backlog/) for closing one. To send a video that isn't a sprint demo to YouTube, see [Publish any video from a work item](#publish-any-video-from-a-work-item).
 
 **The YouTube check is not proven against Google yet.** It has been run against a fake and a local stub, never against Google. Everything about YouTube below says what the code does, not what Google has been seen to do. The steps for proving it are in [The live spike](#the-live-spike), and [Not proven yet](#not-proven-yet) lists what stays open until someone runs them.
 
@@ -66,7 +66,7 @@ What the prompt holds, in order:
 - **Features by name.** The narration says a short Feature name such as "mobile web support", not its key. Keys stay on the slides.
 - **The sprint's data, inline.** Per Feature: its goal, its **why** and **measure** (the `## Why` section of the Feature's description, see below), its stories with summaries and acceptance criteria, plan facts (waves, stories, tasks, review rounds, pull requests), its retro points and attachment names. Also the sprint's other work, the sprint's own retro points and its action items. The agent needn't open any item. The plan facts carry timing: the Feature's start and end, each wave's start, end and duration, and the three longest dependency waits (12 hours or more) and blocked periods. The data is capped at 120 KB. Past that, every Feature is cut in levels and given levels back one at a time, so one big Feature can't starve the rest. A Feature whose stories were cut says how many in `storiesOmitted`, `truncated` is true, and the prompt tells the agent to say so, never "no stories".
 - **No names, no raw logs.** The data carries retro points by theme and category, never who wrote them, never a root cause or raw failure log, and no comment bodies, so a report comment can't reach the video. The prompt also forbids putting any of that on a slide or in the narration.
-- **Presenters.** Three synthetic voices from the free local model Kokoro. Ann (`af_heart`) does the intro, each Feature's why and its measure. Keith (`bm_george`) does before and after, the walkthrough clip and the implementation. Becky (`bf_emma`) does how the agents built it and "Also this sprint" with its retro themes. Each introduces themselves once and hands over out loud.
+- **Presenters.** Three synthetic voices built into the free local model Pocket TTS. Ann (`anna`) does the intro, each Feature's why and its measure. Keith (`stuart_bell`) does before and after, the walkthrough clip, the implementation and the sprint's other work. Becky (`cosette`) does how the agents built it and "Also this sprint" with its retro themes. Each introduces themselves once and hands over out loud. The prompt has the agent level every narration file to the same loudness, because the voices differ.
 - **Honesty.** The video narrates the why and the stated measure. Results come only from the project's analytics, when the environment says how to read them, over time and against a comparison, never a bare count. Otherwise it says "no results yet". A Feature with no recorded why is said to have none.
 - **The environment.** The project's own text on how to start a local seeded copy (Project settings › Demos). The agent records against that copy, **never against production** or the instance the data came from, and says in the intro that the clips come from a separate copy with sample data. The slides and narration use only the real sprint data, and the prompt forbids making up data. When an environment is set, the walkthrough clips are required.
 - **Branding.** The project's logo and design tokens, or ShipLean's (see [A project's logo and tokens](#a-projects-logo-and-tokens)).
@@ -94,9 +94,11 @@ curl --fail-with-body -F chapters=@chapters.json -F script=@script.md -F video=@
 
 ## Demos handed over with `create_sprint_demo`
 
-An agent on someone's own machine gets the handover prompt. It offers the demo image first. The prompt tells the agent to run `docker version`, and when Docker answers, to pull `ghcr.io/shiplean/shiplean-demo` and start one long-lived container for the demo. The agent runs `demo-python`, `ffmpeg`, `ffprobe`, the demo-start scripts and the project's start commands through `docker exec`. The container mounts the project checkout and the `sprint-demo-cache` volume for package caches. The image carries Python with Kokoro, Playwright and Chromium, the model files, ffmpeg, Claude Code, the .NET 10 SDK, Node 24, pnpm, git and a running Postgres, so a local seeded ShipLean starts inside it. Claude Code and the upload `curl` stay on the agent's machine. The agent removes the container at the end of the run, also on failure.
+An agent on someone's own machine gets the handover prompt. It offers the demo image first. The prompt tells the agent to run `docker version`, and when Docker answers, to pull `ghcr.io/shiplean/shiplean-demo` and start one long-lived container for the demo, limited to 8 GB of memory. The agent runs `demo-python`, `ffmpeg`, `ffprobe`, the demo-start scripts and the project's start commands through `docker exec`. The container mounts the project checkout and the `sprint-demo-cache` volume for package caches. The image carries Python with Pocket TTS, Playwright and Chromium, the Pocket TTS model and its three voices, ffmpeg, Claude Code, the .NET 10 SDK, Node 24, pnpm, git and a running Postgres, so a local seeded ShipLean starts inside it. Narration loads from the image with no network. Claude Code and the upload `curl` stay on the agent's machine. The agent removes the container at the end of the run, also on failure.
 
-Without Docker, the prompt falls back to installing the tools under `~/.local/demo-tools`. To clear the package caches, run `docker volume rm sprint-demo-cache` while no demo container is running. A session ShipLean starts through a relay never mentions Docker.
+**Size.** The current image takes about 6.4 GB on disk and 1.7 GB to pull. Most of that is the CPU build of PyTorch that Pocket TTS needs. The image it replaced, which narrated with Kokoro, was about 4.8 GB on disk, so make room for the difference on a machine that already has it. The prompt pulls the image at the start of every run, so an agent picks up the new one by itself.
+
+Without Docker, the prompt falls back to installing the tools under `~/.local/demo-tools`: a Python environment with `pocket-tts` 4.0.1 (and `tokenizers` below 1, which it needs), the CPU build of PyTorch, Playwright with Chromium, and the Pocket TTS model and voices, about 228 MB, downloaded once from Hugging Face with no login. To clear the package caches, run `docker volume rm sprint-demo-cache` while no demo container is running. A session ShipLean starts through a relay never mentions Docker.
 
 ## Demos made through agent-relay
 
@@ -115,11 +117,13 @@ A demo session is still code execution as the relay's run user: `demo-python` ru
 
 **Install the demo tools on the relay host.** The session installs nothing. Without the tools the first call of a demo is denied, the demo ends without a video, and the tab shows Failed. In the agent-relay repository, `deploy/demo-tools.sh` does the install:
 
-- `deploy/demo-tools.sh` is a wizard for a user with sudo. It shows each step that needs root and runs it after you confirm. It installs `ffmpeg` and `ffprobe`, a root-owned Python environment in `/opt/demo-tools` with pinned `kokoro-onnx`, `soundfile` and Playwright with Chromium, the Kokoro model files (checked against a SHA-256), and a `demo-python` wrapper in `/usr/local/bin`.
+- `deploy/demo-tools.sh` is a wizard for a user with sudo. It shows each step that needs root and runs it after you confirm. It installs `ffmpeg` and `ffprobe`, a root-owned Python environment in `/opt/demo-tools` with pinned `pocket-tts` (and `tokenizers` below 1, and the CPU build of PyTorch), `soundfile` and Playwright with Chromium, the Pocket TTS model and the voices `anna`, `stuart_bell` and `cosette` in a Hugging Face cache at `/opt/demo-tools/hf` (about 228 MB, no login), and a `demo-python` wrapper in `/usr/local/bin`. The host needs network access to Hugging Face and PyTorch's package index while it runs; demos read the cache with the network off.
 - `deploy/demo-tools.sh --check` runs as the run user (`--user NAME`, default `agent-relay`) and prints one line per tool, `ok` or `MISSING` with the fix. It exits 1 if anything is missing.
 - `deploy/demo-tools.sh --smoke` runs Claude Code as that user with the demo tool flags and checks that the allow-list works. It makes a few model calls.
 
 Run the install, then `--check`, restart the relay, then `--smoke`. The agent-relay repository's `deploy/HOST-SETUP.md` has the steps.
+
+**Upgrading a relay that narrated with Kokoro.** Demos made through a relay use Pocket TTS only once the host has it, so update agent-relay, pull the repository on the host, and run `deploy/demo-tools.sh` again, then `--check`. The wizard skips what is finished and redoes only the Python environment and the voices. Until you do, the host has no Pocket TTS, so narration can't start, and the demo is expected to end without a video and show Failed on the Demo tab. `--check` now reports `ok` or `MISSING` for the Pocket TTS voices as the run user. The old `kokoro-onnx` package and the two Kokoro model files stay on the host; nothing uses them, and you can delete them by hand to get the space back. PyTorch makes the Python environment much larger than before.
 
 **What you see.** The relay posts the session's final response as a comment on the demo item, so the closing comment (duration, size, anything left out) lands there. Its activities show only the tool name and, for Bash, the command's first word (`Bash: curl`), so the upload link never reaches the item. If the session ends without uploading, the Demo tab shows Failed with the start of that last response. A missing tool therefore shows up there as the exact failure the agent reported.
 
@@ -164,11 +168,11 @@ The logo and the design tokens of a project's slides are real project settings (
 
 The Demo tab plays the kept MP4 from ShipLean (`GET /api/attachments/{id}/content` answers `Range` requests for MP4 and WebM, so seeking works). A chapter click seeks the player.
 
-Never link a demo through the attachment page: it renders only Markdown. Links to a demo go to `/p/{key}/sprints/{sprintId}/demo`.
+The demo's MP4 also opens on its own attachment page like any video (see [Videos](/ui/work-items/#videos)), but that page has no chapters or script. Link to a demo at `/p/{key}/sprints/{sprintId}/demo`.
 
 ## YouTube
 
-YouTube is optional, and **not proven against Google yet** (see [Not proven yet](#not-proven-yet)). Each project connects its own channel. Without it the Demo tab plays the attachment.
+YouTube is optional, and **not proven against Google yet** (see [Not proven yet](#not-proven-yet)). Each project connects its own channel. Without it the Demo tab plays the attachment. A connected channel also takes [videos published from work items](#publish-any-video-from-a-work-item).
 
 ### Setting up the instance
 
@@ -198,6 +202,8 @@ Nothing is connected until a check passes. In the panel the person chooses a vis
 
 Changing the visibility of a connected channel runs the check again, and a channel that fails a re-check goes back to pending. A check uses **one of the Google project's 100 uploads a day**; quota is counted per Google project, not per channel or per ShipLean project.
 
+A project admin's agent can run the same check with the MCP tool `check_youtube_channel`, and read the connection with `project_settings` ([what an agent can do with project settings](/agents/overview/#read-and-change-project-settings)). The tool previews first, and the preview says that a real video is uploaded and uses one of the day's 100 uploads. Connecting and disconnecting stay in the browser.
+
 **If the read-back differs, the check is refused** and the channel stays pending with this text:
 
 > YouTube gave the test video unlisted visibility, not the public you chose. The channel or its account settings decide this. Change the channel's setting and check again, choose unlisted, or don't use YouTube.
@@ -222,9 +228,55 @@ A local seeded instance (`ShipLean.LocalHost`) doesn't run the forwarding loop.
 
 **Disconnect** revokes the token at Google first, then always archives the channel and clears the token. If Google doesn't confirm the revocation, the channel is still disconnected, because ShipLean would have no token to try again with, and the panel tells the person to remove ShipLean's access in their Google account. Already published videos stay on YouTube.
 
+## Publish any video from a work item
+
+A video that isn't a sprint demo, such as research findings or a walkthrough an agent recorded, goes to the same channel from any Story or Feature, so nobody has to make a Feature just to hold a video. It needs YouTube [set up for the instance](#setting-up-the-instance) and a [connected channel](#the-check) on the project. With YouTube off on the instance the tool answers `not_found`, and with no connected channel it answers `conflict` and tells the agent to ask a project admin to connect one.
+
+An agent does it with the MCP tool `publish_video` ([agent tools](/agents/tools/)). Any project member's agent can call it, but applying the preview needs the `shiplean:plan` scope and the preview needs read ([scopes](/agents/scopes/)). The tool tells the agent to publish only when the person it works for asks, because the video goes out on a channel people can watch.
+
+### Preview, then apply
+
+1. **Preview.** The agent passes the item's key, a title and anything optional (below). The preview writes nothing. It names the channel, the visibility, the file name the video will have on the item and the extras you asked for, and says that the send uses one of the Google project's 100 uploads a day, shared by every channel on the instance.
+2. **Apply.** The agent calls the tool again with the same arguments and the preview's `plan`. A changed item, text, visibility, extra or channel since the preview is refused with "Preview again." Applied, ShipLean writes the video's row and returns a **one-use upload link** and the `curl -T` command that sends the MP4.
+3. **Send the file.** The agent runs the command in its shell, so the bytes never pass through the model. The link works once, for 24 hours, and runs as the person who asked. It must not go in a comment or a file. The video can be up to `SHIPLEAN_DEMO_MAX_BYTES`, 200 MiB by default, not the attachment limit. Behind a proxy, `/api/uploads/` must skip sign-in and the proxy's body limit must allow that size, as for [demo uploads](#the-upload).
+4. **ShipLean forwards it.** The upload attaches the MP4 to the item as `<title>.mp4`, and a background loop sends it to YouTube within a minute, at the given visibility, then reads the privacy back.
+
+### What the agent can set
+
+| Option | What it takes |
+|---|---|
+| `title` | 1 to 100 characters. |
+| `description` | Up to 5000 bytes. Put chapters in it as `m:ss title` lines, the first at `0:00`. There is no chapters file. |
+| `visibility` | `public`, `unlisted` or `private`. Left out, it uses the channel's. |
+| `tags` | A list. All together at most 500 characters, counted the way YouTube counts them: a comma between tags, and quotes around a tag that has a space. A tag can't hold a comma. |
+| `category` | One of YouTube's categories, such as `education` or `science_and_technology`. Left out, YouTube's default applies. |
+| `language` | A code such as `en`, `th` or `pt-BR`, used for the text and the audio. |
+| `playlist_id` | A playlist on the channel to add the video to: the part of its address after `list=`. |
+| `thumbnail` | `true` asks for a second one-use link for a custom thumbnail. |
+
+Neither title nor description may hold `<` or `>`.
+
+### The thumbnail
+
+With `thumbnail` true, applying the preview returns a second link and command for the picture. A PNG or JPEG of at most 2 MB, decided by its bytes, so a renamed file of another kind is refused with the link kept. 1280 by 720 suits YouTube best. It is attached beside the video as `<title> thumbnail.png` (or `.jpg`).
+
+The video waits for its thumbnail: it isn't sent until the picture lands, so it never goes out with a frame YouTube picked while the real one was on its way. If the thumbnail link expires unused after 24 hours, the video goes out without it. YouTube takes custom thumbnails only from a channel whose phone number is verified, which is the likely reason a thumbnail is refused.
+
+The thumbnail and the playlist are applied after the video is up. If YouTube refuses either, the video stays published and the attachment shows why under its **Watch on YouTube** link.
+
+### What shows on the item
+
+The video's row, on the item page and in a Feature's attachments rail, carries a line that shows how the send is going:
+
+- **Sending to YouTube** until it is done.
+- **Watch on YouTube**, with the privacy that came back in brackets, once it is published. A note under it says what didn't stick, such as a refused thumbnail.
+- **YouTube upload failed**, with the reason YouTube or ShipLean gave, and **Retry upload**. Any project member can retry. Retry sends the kept file again, so nobody uploads twice. A failure sticks until someone retries; it isn't retried by itself. A video whose file was replaced or removed before the send fails and says so.
+
+An agent reads the same state, link and warning on the attachment with `get_work_item`. If the channel is disconnected before the send, the video isn't sent. The file stays on the item and still plays in ShipLean either way ([Videos](/ui/work-items/#videos)).
+
 ## The live spike
 
-Joel runs this once. Nothing on the host that built this feature has proved the check against Google. Do it against a **throwaway Google project and a throwaway channel**.
+Whoever runs the instance does this once. Nothing on the host that built this feature has proved the check against Google. Do it against a **throwaway Google project and a throwaway channel**.
 
 1. Make a Google Cloud project. Enable YouTube Data API v3 in it. Set up the OAuth consent screen with user type **External** and yourself as a test user (Google Auth Platform: Branding, Audience, Data Access). Add the scope `youtube.force-ssl` under Data Access. Create a **Web application** client with the redirect URI `<base_url>/api/youtube/callback`. While the screen's publishing status is Testing, Google expires a refresh token after 7 days, so expect the connection to stop working after a week.
 2. Set `SHIPLEAN_YOUTUBE_CLIENT_ID` and `SHIPLEAN_YOUTUBE_CLIENT_SECRET` on a non-prod instance with a public `base_url`.
@@ -236,7 +288,7 @@ Joel runs this once. Nothing on the host that built this feature has proved the 
 
 ## Not proven yet
 
-- The YouTube check, the forward and the disconnect have been run against a fake and a stub of Google's API, never Google. A stub that behaves as the code expects proves nothing about how Google behaves.
+- The YouTube check, the forward (of demos and of videos published from work items, with their tags, category, language, thumbnail and playlist) and the disconnect have been run against a fake and a stub of Google's API, never Google. A stub that behaves as the code expects proves nothing about how Google behaves.
 - Whether Google ever shows a forced account setting in `privacyStatus` is unknown. Until the spike, the refusal is exercised by the fake only.
 - Whether revoking the earlier token on a second connection from the same Google account ends the new one (step 5).
 
