@@ -126,6 +126,24 @@ A delivery counts as accepted only when the receiver answers `200 OK` within 5 s
 
 Project admins can read every try in the **Delivery** list on a session that has ended, and instance admins can check a connection with **Test connection**. See [Delivery attempts](/agents/session-troubleshooting/#delivery-attempts) and [Test connection](/agents/session-troubleshooting/#test-connection).
 
+## Run rituals through agent-relay
+
+[Rituals](/ui/rituals/) start agent sessions on a schedule instead of from a state transition. They need a receiver that understands ritual sessions. For agent-relay that means the release that adds them, and three settings. This section is for whoever runs the relay.
+
+**Upgrade the relay first.** ShipLean marks a ritual session with `"shipleanMode": "ritual"`. A relay that predates rituals refuses the session, and the run ends as **Failed** with "agent-relay: this relay does not know the session's mode." Upgrade the relay before an admin turns Rituals on in a project.
+
+**Add the admins to `RELAY_ALLOWED_USERS`.** A scheduled run acts as the admin who last saved the ritual, and **Run now** acts as the admin who pressed it. That person's email must be on the relay's `RELAY_ALLOWED_USERS` list, as for GitHub issue intake. If it isn't, the run ends as **Failed** with "agent-relay: *email* is not allowed to start sessions on this relay."
+
+**The repository must be allowed.** A ritual session checks out the project's repository on a branch of its own, `agent/ritual-<project key>-<first 8 characters of the run id>`, so the repository has to be in `RELAY_REPOS`. It runs with the same tools, limits and GitHub login as an implement run.
+
+**Ritual access to ShipLean is off by default.** The relay starts a ritual with no MCP servers, so the agent can't read or change ShipLean's items. To allow it:
+
+1. Write an MCP config file that names this ShipLean, for example `{"mcpServers": {"shiplean": {"type": "http", "url": "https://shiplean.example.com/mcp"}}}`. Put it where the relay's user and the run user can read it and the agent's clones and worktrees are not, so the agent can't edit it.
+2. Sign in once as the run user: start `claude --mcp-config <path>` interactively and sign in to the server with `/mcp`. A ShipLean sign-in lasts 90 days from its last use, so a ritual that runs at least that often keeps it alive.
+3. Set `RELAY_RITUAL_MCP_CONFIG` to the file's absolute path.
+
+Only ritual turns get these servers. Every ritual on the relay then reads and writes ShipLean as the person who signed in, not as the person who saved the ritual, and in every project that person can open. Any admin who can save a ritual prompt therefore has that access. Sign in with an account that belongs only to the projects whose rituals need it. A wrong setting refuses ritual runs without quoting the file, because it can hold a token.
+
 ## Receiver contract
 
 Build the receiver to these rules. Any receiver that follows Linear's agent API works with ShipLean.
