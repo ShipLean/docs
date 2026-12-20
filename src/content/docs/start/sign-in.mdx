@@ -123,6 +123,10 @@ Keep oauth2-proxy's cookies small, because a browser that sends too many cookie 
 
 ShipLean's own calls ask for JSON: every `/api` request and the live-update hub's negotiate request send `Accept: application/json`. oauth2-proxy answers such a request with a 401 when its session has lapsed, instead of starting a sign-in that `fetch` cannot follow. The app then reloads through the sign-in page, and the proxy signs the person in on that page load. For other callers, `api_routes = ["^/(api|hubs)/"]` gives the same 401.
 
+Some setups redirect these calls to the identity provider anyway. The web app doesn't follow such a redirect. It treats it as a lost session and goes through the sign-in page once, without retrying. If the live-update hub can't connect, the app asks `/api/me` whether the session is over, and being offline doesn't count as a lost session. The phone app still follows redirects.
+
+Each call that is in flight when the session lapses can still leave one CSRF cookie when `cookie_csrf_per_request` is on. Too many of them make every page answer 431 Request Header Fields Too Large. Set `cookie_csrf_per_request_limit` (`--cookie-csrf-per-request-limit` on the command line) to a small number, as the example does, so the proxy keeps only the newest few.
+
 The example uses the current `skip_auth_routes` option. It exempts only MCP, OAuth token-management, discovery, webhook, and attachment-transfer paths. Do not use a broad exemption for all `/oauth/` routes.
 
 Files: [`oauth2-proxy.cfg`](https://github.com/ShipLean/docs/blob/main/examples/proxy/oauth2-proxy.cfg) and [ShipLean environment values](https://github.com/ShipLean/docs/blob/main/examples/proxy/oauth2-proxy.shiplean.env.example). See the [oauth2-proxy configuration reference](https://oauth2-proxy.github.io/oauth2-proxy/configuration/overview/) for `pass_access_token`, `set_xauthrequest`, and `skip_auth_route`.
