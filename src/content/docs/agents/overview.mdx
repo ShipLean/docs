@@ -25,17 +25,25 @@ The agent's changes stay attributed to its connection name. A gateway connection
 
 An agent can read a project's settings with `project_settings` and change them with `update_project_settings`. This is the same set of settings as [Project settings](/ui/project-settings/), so an agent can answer "why is Automatic demos blocked?" or turn a setting on when you ask.
 
-**Who may.** Any member of the project can read. The result says whether the person the agent acts for can edit (`can_edit`). Only a project admin can change anything. For anyone else `update_project_settings` answers `forbidden` before it reads or writes. Reading needs the read scope. Saving a change needs the plan scope, and its preview needs read ([scopes](/agents/scopes/)). The tool's own instructions tell an agent to change settings only when the person it works for asks.
+### Who may read and change
 
-**What it can read.** Without `section`, every section. Pass `section` for one of `general` (name, working days, holidays, meetings, bug weights, repository, agent connection), `sprints`, `states`, `members`, `issue_intake`, `demos`, `youtube` or `inspection`. A section name it doesn't know is a `validation` error that names the field. `members` lists each person's name, email, role and status. `youtube` says whether a channel is connected, its visibility and why the last check failed. `inspection` is empty while Inspection is off for the instance. The states of the hidden types (background work and meetings) are left out.
+Any member of the project can read. The result says whether the person the agent acts for can edit (`can_edit`). Only a project admin can change anything. For anyone else `update_project_settings` answers `forbidden` before it reads or writes. Reading needs the read scope. Saving a change needs the plan scope, and its preview needs read ([scopes](/agents/scopes/)). The tool's own instructions tell an agent to change settings only when the person it works for asks.
 
-**What it never returns.** A token or secret never comes back. Issue intake says only whether a GitHub token and a webhook secret are set, Demos says only whether a logo is set, and an agent connection is only its name. Everything else on the settings page is readable by every member, including the text that tells an agent how to start a local copy of the app, so never put a password in it.
+### What it reads
 
-**What it can change.** Pass exactly one section, holding only the fields to change. A field left out keeps its value, and an empty text clears one that can be empty.
+Without `section`, every section. Pass `section` for one of `general` (name, working days, holidays, meetings, bug weights, repository, agent connection), `sprints`, `states`, `members`, `issue_intake`, `demos`, `youtube` or `inspection`. A section name it doesn't know is a `validation` error that names the field. `members` lists each person's name, email, role and status. `youtube` says whether a channel is connected, its visibility and why the last check failed. `inspection` is empty while Inspection is off for the instance. The states of the hidden types (background work and meetings) are left out.
+
+### What it never returns
+
+A token or secret never comes back. Issue intake says only whether a GitHub token and a webhook secret are set, Demos says only whether a logo is set, and an agent connection is only its name. Everything else on the settings page is readable by every member, including the text that tells an agent how to start a local copy of the app, so never put a password in it.
+
+### What it changes
+
+Pass exactly one section with only the fields to change. A field left out keeps its value, and an empty text clears one that can be empty.
 
 | Section | What an agent can change |
 |---|---|
-| `general` | Name, description, working days, holiday country, meetings on or off, bug severity weights, repository, base branch and agent connection. |
+| `general` | Name, description, working days, holiday country, meetings on or off, Design on or off (`design_enabled`), design review on or off (`design_review_enabled`, which needs Design on), bug severity weights, repository, base branch and agent connection. |
 | `sprints` | Velocity window, a velocity override (or `none`), and sprint naming. |
 | `states` | Add, rename, recategorise, reorder or remove states. A state is named by its type and name, and a removed state's items go to the state you name. |
 | `issue_intake` | GitHub issue intake on or off, the member proposals run as, and the rounds of questions per issue. |
@@ -43,9 +51,13 @@ An agent can read a project's settings with `project_settings` and change them w
 | `brand` | The demo design tokens. |
 | `inspection` | Whether agent runs show, whether their content shows, and the two overrides. |
 
-**What it can't change.** Members and roles, the demo logo, and connecting or disconnecting a YouTube channel are done on the settings page only. A YouTube channel's visibility changes through `check_youtube_channel`, which runs the check with a real test upload ([the check](/start/guides/sprint-demos/#the-check)). Prompts are read with `prompts` and saved with `save_prompt`.
+### What only the settings page changes
 
-**Preview, then save.** Without a `plan`, `update_project_settings` runs the settings page's own checks, writes nothing, and returns each field with its value now and after, notes on anything else the change does (such as how many items a removed state moves), and a plan good for 15 minutes. Call it again with the same arguments and the plan to save. Different arguments are refused, and so is a setting that changed after the preview, so nothing is saved by surprise. A call with nothing to change is a `validation` error.
+Members and roles, the demo logo, and connecting or disconnecting a YouTube channel are done on the settings page only. A YouTube channel's visibility changes through `check_youtube_channel`, which runs the check with a real test upload ([the check](/start/guides/sprint-demos/#the-check)). Prompts are read with `prompts` and saved with `save_prompt`.
+
+### Preview, then save
+
+Without a `plan`, `update_project_settings` runs the settings page's own checks, writes nothing, and returns each field with its value now and after, notes on anything else the change does (such as how many items a removed state moves), and a plan good for 15 minutes. Call it again with the same arguments and the plan to save. Different arguments are refused, and so is a setting that changed after the preview, so nothing is saved by surprise. A call with nothing to change is a `validation` error.
 
 ## Supported clients
 
