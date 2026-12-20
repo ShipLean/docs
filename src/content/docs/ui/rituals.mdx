@@ -151,7 +151,7 @@ After that, every ritual on that relay reads and writes ShipLean as the person w
 
 Runs missed while ShipLean was down are not replayed. When ShipLean comes back and finds several due times in the past, it starts the latest one if it is still inside the late-start limit, and records the older ones as one skipped run that says how many it covers.
 
-The limit is the smaller of half the schedule's interval and six hours. A run that would start later than that is not started, and its row says "ShipLean was down until 09:10, past the 6-hour limit for a late start." (the limit can also read "30-minute" or "90-minute"). A run that starts late says so: "ShipLean was down at 02:00, so this run started late." A latest due time inside the limit follows the normal rules, so it is still skipped if the previous run is waiting for an answer.
+The limit is the smaller of half the schedule's interval and six hours. A run that would start later than that is not started, and its row says "ShipLean was down until 09:10, past the 6-hour limit for a late start." (the limit can also read "30-minute" or "90-minute"). A run that starts late says so: "ShipLean was down at 02:00, so this run started late." Its **Started by** column shows when it really started, as in "Schedule, at 05:40". A latest due time inside the limit follows the normal rules, so it is still skipped if the previous run is waiting for an answer.
 
 With more than one ShipLean node, each due time still starts one run.
 
