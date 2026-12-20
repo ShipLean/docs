@@ -21,11 +21,9 @@ Overview and Tokens also need a repository. Set it in **Settings › General** u
 
 ## Mark a file as a screen mock-up
 
-Only a picture or an HTML page on a Feature can be a screen mock-up. There are three ways to mark one:
+Only a picture or an HTML page on a Feature can be a screen mock-up, and any project member can mark one. Tick **These are screen mock-ups** in the attach dialog, which adds "They show on this Feature and under Design › Mock-ups." For a file that is already attached, press the ▣ button on it in the Feature's attachments to switch the mark on or off. Marked files are listed in their own group. An agent can do the same: `attach_file` takes `screen_mockup`, `mark_attachment` marks or unmarks files by name without changing them, and `design_mockups` with `unmarked` set lists the files that have no mark yet.
 
-- **When you attach it.** Tick **These are screen mock-ups** in the attach dialog. The dialog adds "They show on this Feature and under Design › Mock-ups."
-- **On a file already attached.** In the Feature's attachments, press the ▣ button on the file to switch the mark on or off. Marked files are listed in their own group.
-- **From an agent.** `attach_file` takes `screen_mockup`, and `mark_attachment` marks or unmarks files by name without changing them. `design_mockups` with `unmarked` set lists the files that have no mark yet.
+An HTML page can also be marked as a design to review. Any project member can do that too, but the mark is only offered while an admin has [design review](/ui/design-review/) turned on.
 
 Name light and dark versions of a picture so they differ only in the word `light` or `dark`, set off by `.`, `-` or `_`, such as `setup-light.png` and `setup-dark.png`. ShipLean pairs them as one screen and shows the one that matches your theme.
 
@@ -52,14 +50,13 @@ The buttons above the list filter by label, with a count on each. Only labels th
 
 <ProductShot name="design-overview" alt="Design, Overview. A bar names the design system, its tier DS1 Tokens and the repository, branch and commit it was read from. Below are the logo and palette, four tier buttons and the checks of DS2." />
 
-Overview says how complete the design system is. From top to bottom:
+Overview says how complete the design system is. The bar at the top has the system's name, its tier, the repository, the branch and commit it was read from, and when. **Read again** reads the repository now.
 
-- **The bar** has the system's name, its tier, the repository, the branch and commit it was read from, and when. **Read again** reads the repository now.
-- **The look** is the logo on the system's own background colour, the first paragraph under the first heading of `design/README.md`, and a strip of the main colours in your theme.
-- **The headline** is the tier earned, such as "DS1 Tokens", or "Below DS1", with a line on what stops the next tier: "1 check fails and 1 isn't reported before it reaches DS2."
-- **Four tier buttons**, DS1 Tokens, DS2 Reference, DS3 Components and DS4 Enforced, each with passed over total and one mark per check. Choose one to list its checks.
-- **The checks of that tier.** Each row has the check's number and name, its result, and what ShipLean found.
-- **For agents**, in a column on the right, lists the files an agent working in that repository already has, says that an agent working anywhere else gets their contents, and offers a prompt to try with **Copy prompt**. Under it, **Source** links the repository, manifest and commit, and **Change in Settings** goes to General.
+Below it, the look is the logo on the system's own background colour, the first paragraph under the first heading of `design/README.md`, and a strip of the main colours in your theme. The headline is the tier earned, such as "DS1 Tokens", or "Below DS1", with a line on what stops the next tier: "1 check fails and 1 isn't reported before it reaches DS2."
+
+Four tier buttons follow: DS1 Tokens, DS2 Reference, DS3 Components and DS4 Enforced. Each shows passed over total and one mark per check. Choose one to list its checks, with each check's number, name, result and what ShipLean found.
+
+A column on the right, headed **For agents**, lists the files an agent working in that repository already has, says that an agent working anywhere else gets their contents, and offers a prompt to try with **Copy prompt**. Under it, **Source** links the repository, manifest and commit, and **Change in Settings** goes to General.
 
 A check's result is one of:
 
@@ -199,14 +196,14 @@ A tier is complete when all its checks pass or are claimed. The headline is the 
 | DS3 Components | 3.1 Inventory, 3.2 Gallery, 3.3 Usage rules, 3.4 Tokens only, 3.5 Motion and density | 3.1 and 3.2 are Not reported. 3.3 to 3.5 are claimed when `tier` is 3 or more. |
 | DS4 Enforced | 4.1 to 4.6, from lint rules to usage lines that compile | All Not reported. ShipLean doesn't read CI results yet. |
 
-Some rules that catch people out:
+A few rules catch people out:
 
-- **1.1** fails when a path the manifest names doesn't exist.
-- **1.3** fails on `@theme`, `@tailwind`, `@apply` or a preprocessor variable in the tokens file, or when it has no custom property on `:root`.
-- **1.7** needs every mapped token to resolve to a literal in both themes. A `var()` pointing at another token in the file is fine. `calc()` and `color-mix()` are not.
-- **1.8** measures `foreground` and `muted-foreground` on `background` and `card`, and `primary-foreground` on `primary`, against 4.5:1. `primary`, `destructive`, `success`, `warning` and `ring` on `background` and `card` need 3:1. It reads hex, `rgb()` and `hsl()` colours only. With any other format it says Not reported.
-- **2.1** fails when a lockup holds live `<text>`: outline the text so no font is needed.
-- **2.3** pairs a picture with its other theme by the word `light` or `dark` in its name.
+- 1.1 fails when a path the manifest names doesn't exist.
+- 1.3 fails on `@theme`, `@tailwind`, `@apply` or a preprocessor variable in the tokens file, or when it has no custom property on `:root`.
+- 1.7 needs every mapped token to resolve to a literal in both themes. A `var()` pointing at another token in the file is fine. `calc()` and `color-mix()` are not.
+- 1.8 measures `foreground` and `muted-foreground` on `background` and `card`, and `primary-foreground` on `primary`, against 4.5:1. `primary`, `destructive`, `success`, `warning` and `ring` on `background` and `card` need 3:1. It reads hex, `rgb()` and `hsl()` colours only, and says Not reported for any other format.
+- 2.1 fails when a lockup holds live `<text>`, so outline the text and no font is needed.
+- 2.3 pairs a picture with its other theme by the word `light` or `dark` in its name.
 
 The full standard, with the reasons behind it, is in the product repository at `docs/design-system.md`.
 
@@ -214,10 +211,11 @@ The full standard, with the reasons behind it, is in the product repository at `
 
 ShipLean keeps the last good reading and says what is wrong instead of blanking the page.
 
-- **A manifest that can't be read.** A missing tokens file, invalid JSON or a path outside the repository, for example. With an earlier reading, a note under the bar says "The newest manifest can't be read." with the reason, the commit of the copy it still shows, and **Open the file**. The tier pill and the checks come from that older copy. With no earlier reading, the page is a card: "The design system file can't be read", the reason, and a prompt to copy.
-- **A repository with no manifest.** The page says "No design system found yet", names the file and the branch it looked on, and offers **Copy prompt** and **Read the standard**.
-- **A repository ShipLean can't reach.** With an earlier reading the note says "ShipLean can't reach the repository." and shows the last good copy. Without one the card says "Can't reach the repository" and asks you to check that it exists and that the instance's GitHub or GitLab token can read it.
-- **Not read yet.** A new setup shows "Not read yet" with **Read now**.
+A manifest can fail to read because of a missing tokens file, invalid JSON or a path outside the repository, for example. With an earlier reading, a note under the bar says "The newest manifest can't be read." with the reason, the commit of the copy it still shows, and **Open the file**. The tier and checks come from that older copy. With no earlier reading, the page is a card that says "The design system file can't be read", gives the reason and offers a prompt to copy.
+
+A repository with no manifest shows "No design system found yet", names the file and the branch it looked on, and offers **Copy prompt** and **Read the standard**.
+
+When ShipLean can't reach the repository and has an earlier reading, the note says "ShipLean can't reach the repository." and shows the last good copy. Without one, the card says "Can't reach the repository" and asks you to check that it exists and that the instance's GitHub or GitLab token can read it. A new setup shows "Not read yet" with **Read now**.
 
 ## How often it reads
 
