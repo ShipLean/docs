@@ -239,6 +239,16 @@ This is the client secret of the same YouTube OAuth client. This setting is a se
 - **Example:** `<youtube-client-secret>`
 - **Set it when:** You set `SHIPLEAN_YOUTUBE_CLIENT_ID`.
 
+## ScribeWorks
+
+### `SHIPLEAN_SCRIBEWORKS_URL`
+
+The address of your ScribeWorks server. A [meeting](/ui/meetings/) whose source is ScribeWorks and that has an external ID then gets an **Open in ScribeWorks ↗** link to `<address>/recordings/<id>`, where the ID is the recording's ID from ScribeWorks. A path on the address is kept, so `https://example.com/scribeworks` gives `https://example.com/scribeworks/recordings/<id>`. Each ScribeWorks server has its own address, so there is no default.
+
+- **Default:** Not set. A ScribeWorks meeting keeps its source and its ID but has no link.
+- **Example:** `https://scribeworks.example.com`
+- **Set it when:** You send meetings from ScribeWorks and want people to open the recording from the meeting page. A value that is not an absolute `http` or `https` address stops ShipLean at startup.
+
 ## MCP gateway
 
 ### `SHIPLEAN_MCP_GATEWAY_EMAIL_HEADER`
@@ -248,6 +258,22 @@ Enables trusted-gateway identity for `/mcp`. It names the request header that ca
 - **Default:** Not set. `/mcp` accepts ShipLean agent bearer tokens and ignores this header.
 - **Example:** `x-user-email`
 - **Set it when:** A sidecar, policy proxy, or ingress writes this header and removes any copy that a client supplies, and clients cannot reach `/mcp` directly. A client that can set this header can act as any email address. Project membership still limits board access.
+
+### `SHIPLEAN_MCP_GATEWAY_AGENT_HEADER`
+
+Names the request header that carries the name of an agent that your gateway has already authenticated, such as an automation that has no person signed in. ShipLean looks the name up in `SHIPLEAN_MCP_GATEWAY_AGENTS` and acts as the person mapped to it, with the agent's name on what it changes. See [Map a gateway agent to a person](/agents/auth/#map-a-gateway-agent-to-a-person). Mapping works only when this setting and `SHIPLEAN_MCP_GATEWAY_AGENTS` are both set. A usable `SHIPLEAN_MCP_GATEWAY_EMAIL_HEADER` still wins over it.
+
+- **Default:** Not set, or blank. Agent mapping is off and ShipLean ignores this header.
+- **Example:** `x-mcp-forwarded-for`
+- **Set it when:** Your gateway writes this header, removes any copy that a client supplies, and clients cannot reach `/mcp` directly. A client that can set it can act as any person an agent name maps to.
+
+### `SHIPLEAN_MCP_GATEWAY_AGENTS`
+
+The agents the gateway may name, as comma-separated `name=email` pairs. A request whose agent header holds exactly one of these names is treated as the person with that email, with every tool available to them. Names match exactly and case-sensitively. The person's own project membership still decides which projects they can see.
+
+- **Default:** Not set. With `SHIPLEAN_MCP_GATEWAY_AGENT_HEADER` unset or blank, this setting is ignored.
+- **Example:** `meeting-router=alex@example.com,report-bot=sam@example.com`
+- **Set it when:** You set `SHIPLEAN_MCP_GATEWAY_AGENT_HEADER`. A pair that is malformed, an email that isn't usable or a name that appears twice stops ShipLean at startup, and the message names this setting.
 
 ## Public holidays
 
