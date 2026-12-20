@@ -92,6 +92,18 @@ Comments from people also reach the agent. When a person comments on an item wit
 
 A Story or Bug that a person moves from a Proposed state to an In progress state goes into the current sprint if it had none. This built-in rule is separate from automations, and it happens in the same move, so an agent that starts on that move finds the item already in its sprint. See [sprints](/ui/sprints/).
 
+## Run design review through agent-relay
+
+[Design review](/ui/design-review/) sends each batch of answers and comments to an agent as a session of its own. ShipLean marks it with `"shipleanMode": "design"`, so agent-relay needs a release that has design sessions.
+
+The person who presses **Send to agent** must be on the relay's `RELAY_ALLOWED_USERS` list. If they aren't, the relay refuses the batch and ShipLean shows its message. Add the email of everyone who should be able to send.
+
+A design session has no repository. The relay checks nothing out and pushes nothing, so the session needs no `RELAY_REPOS` entry. It works in one directory under `RELAY_WORK_DIR`, uses the same directory for every later batch, and removes it when the session ends.
+
+:::caution[What a design session can reach]
+The agent can run `curl` with any arguments, so it can read and write whatever the relay's run user can. The batch can also hold comments from project members who aren't on `RELAY_ALLOWED_USERS`. Use a run user that has access only to what the relay needs.
+:::
+
 ## The Agent panel
 
 The **Agent** panel appears on an item when its project has an agent connection or the item has a session. It sits above the item's discussion, or above the log on a Feature, and updates live.
@@ -125,18 +137,6 @@ ShipLean retries a webhook that the receiver does not accept:
 A delivery counts as accepted only when the receiver answers `200 OK` within 5 seconds. ShipLean does not follow redirects, so any redirect counts as a failure.
 
 Project admins can read every try in the **Delivery** list on a session that has ended, and instance admins can check a connection with **Test connection**. See [Delivery attempts](/agents/session-troubleshooting/#delivery-attempts) and [Test connection](/agents/session-troubleshooting/#test-connection).
-
-## Run design review through agent-relay
-
-[Design review](/ui/design-review/) sends each batch of answers and comments to an agent as a session of its own. ShipLean marks it with `"shipleanMode": "design"`, so agent-relay needs a release that has design sessions.
-
-The person who presses **Send to agent** must be on the relay's `RELAY_ALLOWED_USERS` list. If they aren't, the relay refuses the batch and ShipLean shows its message. Add the email of everyone who should be able to send.
-
-A design session has no repository. The relay checks nothing out and pushes nothing, so the session needs no `RELAY_REPOS` entry. It works in one directory under `RELAY_WORK_DIR`, uses the same directory for every later batch, and removes it when the session ends.
-
-:::caution[What a design session can reach]
-The agent can run `curl` with any arguments, so it can read and write whatever the relay's run user can. The batch can also hold comments from project members who aren't on `RELAY_ALLOWED_USERS`. Use a run user that has access only to what the relay needs.
-:::
 
 ## Receiver contract
 
