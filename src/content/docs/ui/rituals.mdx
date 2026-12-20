@@ -7,15 +7,11 @@ sidebar:
 
 import ProductShot from '@/components/ProductShot.astro';
 
-:::caution[Not released yet]
-Rituals is built in ShipLean pull request 234 and in agent-relay pull request 12, and both are still drafts. This page goes live after both have merged.
-:::
-
 A ritual is a prompt that a project saves once and an agent runs on a schedule. Each start is a **run**, and the ritual lists its runs with what each one did. Some examples:
 
 - A dependency check on weekdays at 02:00 that finds outdated packages and opens one pull request for the safe updates.
 - A Monday sweep of pull requests that have waited more than five days, with who each one waits for.
-- A backlog tidy that comments on duplicate and out-of-date stories.
+- A backlog tidy that comments on duplicate and out-of-date stories, once the relay gives rituals [access to ShipLean](#what-a-ritual-can-change-in-shiplean).
 
 <ProductShot name="rituals-list" alt="The Rituals page of a project. A table lists six rituals with how often each runs, when it runs next in the viewer's time zone and in UTC, the state and closing message of its last run, and an on and off switch. A New ritual button is at the top right." />
 
