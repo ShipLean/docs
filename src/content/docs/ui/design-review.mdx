@@ -1,0 +1,58 @@
+---
+title: "Design review"
+description: "Mark an HTML page on a Feature as a design, answer its choices, comment on its parts, and send them to an agent that makes the next version."
+sidebar:
+  order: 19.5
+---
+
+import ProductShot from '@/components/ProductShot.astro';
+
+A design is an HTML page on a Feature that people review before it is built. You answer the decisions and questions it names, comment on any part of it, and, with an agent connected, send those to the agent, which makes the next version.
+
+## Turn it on
+
+A project admin opens **Settings › General** and ticks **Let people review designs in `<project key>`**, under **Design review**. It is off until an admin turns it on, and it needs **Design** to be on first. See [Design](/ui/design/#turn-design-on). Turning it off hides the comments and keeps them.
+
+## Mark a page as a design
+
+Attach an HTML page to a Feature and tick **This is a design to review** in the attach dialog. It is a separate mark from **These are screen mock-ups**, and a page can have both. Attach a file with the same name again and it becomes the next version; the dialog says "becomes v2" and keeps the mark ticked. An agent can set the mark with `attach_file` or `mark_attachment`.
+
+## Open it
+
+Any of these opens the review:
+
+- **Review** on the Feature's **Designs to review** strip, which also shows the version, who uploaded it, and its open comments and choices still to answer.
+- The design's chip on its Feature's row in [Design › Mock-ups](/ui/design/#design--mock-ups), with the same two counts.
+- The design's attachment link, from the work item's side panel or a link someone shared. The address redirects to the review, and Back still works. If review is off, or the file isn't marked as a design, it opens the plain page.
+
+The review panel sits beside the page, with the tabs **Answers** and **Comments**, and **Agent** when the project has an agent connection. The header has **Open in a tab**, **Download** and **Open** the Feature's key. On a phone the panel opens as a sheet, and **Open in a tab** and **Download** are hidden, so a design can't be downloaded from a phone while review is on.
+
+## Answer a choice
+
+When the page names a decision or question on the Feature, pick an option on the page. The pick waits in **Answers** until you press **Confirm answer**. It is then recorded on that decision or question, as the version you were looking at. A pick that names nothing goes to the agent with the next batch. A decision or question that is already settled shows as answered and offers no **Confirm answer**; to change a settled decision, use **Change** on the Feature.
+
+## Comment on a part
+
+Click any part of the design. A card opens beside it where you write the comment, and a numbered pin marks the part. Buttons, forms and links on the page still work as normal. The **Comments** tab lists every comment; choose one to scroll the design to it. You can reply, resolve a comment and open it again.
+
+<ProductShot name="design-review-threads" alt="A design under Design, Mock-ups with the review panel on the right. Three numbered pins mark parts of the page. The Comments tab lists the three comments, and the first is open as a card over the page with a reply and a Resolve button." />
+
+If a new version no longer has the part a comment was about, the comment is listed as outdated, with the words it quoted.
+
+## When a new version arrives
+
+The page swaps in and keeps your place. If you are writing a comment or have an answer waiting for **Confirm answer**, it waits and shows a button instead.
+
+## Send to the agent
+
+When the project has an agent connection, the **Agent** tab has **Send to agent**. A batch holds everything new since the last one, from everyone; older open comments are listed, unticked. Untick anything to leave it out, and add a message if you like. The batch is sent as you.
+
+- The agent makes the next version and answers each comment. If it made the change, it resolves the comment; if it did not, the comment stays open with its reply.
+- One agent session stays open per design, and waits between batches. **End session** closes it, and **Stop** does the same while the agent is working.
+- The agent works in a folder of its own for that design, with a fixed set of tools: it can read and edit files and fetch and return the page over links ShipLean gives it. It has no git, no GitHub token and no access to ShipLean's MCP tools, and the folder is removed when the session ends.
+- While it works on a batch, another person's items wait for the next one: "The agent is working on a batch. Your items wait for the next one."
+- If you are not allowed to use the agent, the tab shows why. An admin of the agent relay adds you to its `RELAY_ALLOWED_USERS`.
+
+## Agents and design review
+
+An agent can read a design with `design_review` and answer its comments with `reply_to_design`; the `planning_guide` part `design`, which an admin can edit as the **Design guide** prompt, tells an agent how to make a design people can review. Both tools refuse with `design_review_disabled` when design review is off. See the [Tool reference](/agents/tools/) and [Prompts](/agents/prompts/).

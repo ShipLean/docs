@@ -43,6 +43,14 @@ On **General**, the **Bug severity weights** section has a box for each severity
 
 On **General**, the **Meetings** section has one switch, **Keep meeting transcripts and summaries in** the project. Only project admins can change it. Turning it on adds **Meetings** to the side menu and lets agents use the meeting tools `add_meeting`, `get_meeting`, `list_meetings` and `update_meeting`. Every project member can see meetings. Turning it off hides them and makes the tools refuse. It never deletes a meeting, and turning it on again brings them all back. See [Meetings](/ui/meetings/).
 
+## Turn on Design
+
+On **General**, the **Design** section has a **Show the design system in** the project key switch. Only project admins can change it. It adds **Design** to the side menu after Boards, with **Overview**, **Tokens** and **Mock-ups**, shows the mock-up strip on Features, and turns on the `design_system` and `design_mockups` tools for agents. It is off for a new project. Turning it off hides those and deletes nothing. Overview and Tokens read the repository set in the **Agent** section. See [Design](/ui/design/).
+
+## Turn on design review
+
+On **General**, the **Design review** switch, **Let people review designs in** the project key, lets people comment on an HTML page marked as a design to review and answer its choices. It sits under the **Design** switch in the same **Design** section. With an agent connected, they can send those to it. Only project admins can change it. It is off by default and needs Design to be on: while Design is off the switch is disabled and Settings says "Design review needs Design to be on. Turn Design on first." If you turn Design off after turning review on, the switch stays saved but has no effect until Design is on again. Turning it off hides the comments and keeps them. Save your changes from the settings header. When an agent connection is set, the section also says "Agent:" with its name, connected. See [Design review](/ui/design-review/).
+
 ## Configure states
 
 On **States**, choose a work item type and manage its states. You can add or rename a state, change its category, reorder states, or remove one where allowed. To start an agent when an item changes state, add a transition in the board's **Automations** section. See [board settings](/ui/board-settings/#set-up-automations). If you remove a state that a transition names, the transition is marked Invalid until you add a state with that name back. Categories group states as Proposed, In progress, Resolved, Completed, or Removed. ShipLean shows each state's item count and checks whether a state can be removed before you save.

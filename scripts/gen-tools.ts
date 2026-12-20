@@ -16,7 +16,7 @@ type Tool = { name: string; scope: string; preview: boolean; area: string; descr
 const groups: Record<string, string> = {
   Orient: 'Finding work', Capture: 'Capturing and editing', Attach: 'Capturing and editing', Links: 'Capturing and editing',
   Feature: 'Features and research', Planning: 'Planning', Sprint: 'Sprints', Backlog: 'Sprints', Status: 'Status and reporting', Work: 'Status and reporting', Retros: 'Retrospectives',
-  Asks: 'Decisions and questions', Code: 'Code changes', Reviews: 'Planning', Timeline: 'Features and research', Payload: 'Capturing and editing', Inspection: 'Agent runs', Agents: 'Agent sessions', Meetings: 'Meetings', Prompts: 'Ways of working', Analysis: 'Retrospectives', InspectionMetrics: 'Inspection metrics',
+  Asks: 'Decisions and questions', Code: 'Code changes', Reviews: 'Planning', Timeline: 'Features and research', Payload: 'Capturing and editing', Inspection: 'Agent runs', Agents: 'Agent sessions', Meetings: 'Meetings', Prompts: 'Ways of working', Analysis: 'Retrospectives', InspectionMetrics: 'Inspection metrics', Design: 'Design', DesignReview: 'Design',
 };
 // Tools the server lists only while Inspection is turned on (InspectionToolFilter in the product).
 const inspectionTools = new Set(['list_runs', 'get_run', 'agent_setup']);
@@ -76,6 +76,19 @@ for (const file of [...files, resolve(product, 'src/ShipLean.WebApi/Features/Mcp
     constantsByName.set(match[1], (constantsByName.get(match[1]) ?? new Set()).add(match[2]));
   }
 }
+// End of a method signature: the opening brace after the parenthesis that closes the parameter list.
+function methodEnd(text: string, methodAt: number): number {
+  let depth = 0;
+  let inString = false;
+  for (let i = text.indexOf('(', methodAt); i < text.length; i++) {
+    const c = text[i];
+    if (inString) { if (c === '\\') i++; else if (c === '"') inString = false; continue; }
+    if (c === '"') inString = true;
+    else if (c === '(') depth++;
+    else if (c === ')' && --depth === 0) return text.indexOf('{', i);
+  }
+  throw new Error('Unterminated method signature');
+}
 function paramList(text: string, owner: string): string[] {
   const found: string[] = [];
   const re = new RegExp(`\\[Description\\((${expressionPattern})\\)\\]\\s*(?:IReadOnlyList<[^>]+>\\??|[\\w.]+\\??)\\s+(\\w+)(?:\\s*=\\s*([^,\\n]+))?`, 'g');
@@ -96,16 +109,14 @@ for (const file of files) {
     const desc = description(text, after, name);
     const methodAt = text.indexOf('public async Task<CallToolResult>', after);
     if (!desc?.value || methodAt < 0) throw new Error(`Missing public description or method for ${name} in ${file}`);
-    const open = text.indexOf('{', methodAt);
-    const sig = text.slice(methodAt, open);
+    const sig = text.slice(methodAt, methodEnd(text, methodAt));
     tools.push({ name, scope, preview: /PreviewScope\s*=\s*McpScopes\.Read/.test(match[3]), area: groups[basename(resolve(file, '..'))] ?? 'Other', description: desc.value, parameters: paramList(sig, classAt(text, after)) });
   }
   for (const match of text.matchAll(/\[McpServerPrompt\(Name\s*=\s*"([^"]+)"\)\]/g)) {
     const after = match.index! + match[0].length;
     const desc = description(text, after, match[1]);
     const methodAt = text.indexOf('public async Task<PromptMessage>', after);
-    const open = text.indexOf('{', methodAt);
-    const parameters = paramList(text.slice(methodAt, open), classAt(text, after));
+    const parameters = paramList(text.slice(methodAt, methodEnd(text, methodAt)), classAt(text, after));
     prompts.push(`- **\`${match[1]}\`.** ${desc?.value ?? 'Prompt.'}${parameters.length ? ` Arguments: ${parameters.join('; ')}.` : ''}`);
   }
 }
@@ -121,7 +132,7 @@ const doc = await readFile(mcpDoc, 'utf8');
 const docNames = new Set([...doc.matchAll(/`([a-z][a-z0-9_]+)`/g)].map((match) => match[1]));
 const docsMissing = names.filter((name) => !docNames.has(name));
 const docsListed = names.filter((name) => docNames.has(name));
-const groupsInOrder = ['Finding work', 'Capturing and editing', 'Features and research', 'Planning', 'Sprints', 'Status and reporting', 'Retrospectives', 'Meetings', 'Ways of working', 'Decisions and questions', 'Code changes', 'Agent runs', 'Agent sessions', 'Inspection metrics', 'Other'];
+const groupsInOrder = ['Finding work', 'Capturing and editing', 'Features and research', 'Planning', 'Sprints', 'Status and reporting', 'Retrospectives', 'Meetings', 'Ways of working', 'Decisions and questions', 'Code changes', 'Agent runs', 'Agent sessions', 'Inspection metrics', 'Design', 'Other'];
 function scopeLine(tool: Tool): string {
   const scope = tool.preview ? `This tool needs ${tool.scope} scope. A preview call uses read scope.` : `This tool needs ${tool.scope} scope.`;
   return inspectionTools.has(tool.name) ? `${scope} It is listed only when [Inspection is turned on](/inspection/overview/). Otherwise a call returns not_found.` : scope;

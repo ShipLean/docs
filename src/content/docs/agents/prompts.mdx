@@ -87,4 +87,16 @@ Tools: `sprint_status`, `sprint_review`, `end_sprint`.
 Review the current sprint in project SHIP. Read sprint_status and sprint_review, then summarize completed work, unfinished work, and any risks or follow-ups. Call end_sprint to preview where unfinished items would move. Show the preview and any warnings, including whether the sprint end date must move to today. Do not apply the plan or close the sprint until I approve.
 ```
 
+## Make a design to review
+
+The agent reads the design guide, builds an HTML page with choices people can answer and parts they can comment on, and attaches it to a Feature marked as a design. The project needs [design review](/ui/design-review/) turned on.
+
+Tools: `planning_guide`, `attach_file`, `design_review`, `reply_to_design`.
+
+```text
+Make a design for SHIP-12 that people can review. Call planning_guide with part design and follow it. Build one HTML page with the choices we have to settle, attach it to SHIP-12 with attach_file and mark it as a design. Tell me when it is attached.
+```
+
+The guide is the **Design guide** prompt under **Shape** in **Ways of working**. Project members can read it, and a project admin can edit it like the other prompts, in the editor or with `save_prompt`. A project that has not changed it gets the built-in text.
+
 For the full list of available tools, see [the tool reference](/agents/tools/). For scope prompts and previews, see [scopes and step-up](/agents/scopes/).
