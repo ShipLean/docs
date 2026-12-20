@@ -159,6 +159,10 @@ export const sidebar = [
         "link": "/ui/feature-timeline/"
       },
       {
+        "label": "Rituals",
+        "link": "/ui/rituals/"
+      },
+      {
         "label": "Inspection: lead time, quality and cost",
         "link": "/ui/inspection/"
       },

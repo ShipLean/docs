@@ -1,0 +1,173 @@
+---
+title: "Rituals"
+description: "Save a prompt once and have an agent run it on a schedule: a nightly dependency check, a Monday sweep of stale pull requests. How to turn it on, write one, and read its runs."
+sidebar:
+  order: 26.25
+---
+
+import ProductShot from '@/components/ProductShot.astro';
+
+A ritual is a prompt that a project saves once and an agent runs on a schedule. Each start is a **run**, and the ritual lists its runs with what each one did. Some examples:
+
+- A dependency check on weekdays at 02:00 that finds outdated packages and opens one pull request for the safe updates.
+- A Monday sweep of pull requests that have waited more than five days, with who each one waits for.
+- A backlog tidy that comments on duplicate and out-of-date stories, once the relay gives rituals [access to ShipLean](#what-a-ritual-can-change-in-shiplean).
+
+<ProductShot name="rituals-list" alt="The Rituals page of a project. A table lists six rituals with how often each runs, when it runs next in the viewer's time zone and in UTC, the state and closing message of its last run, and an on and off switch. A New ritual button is at the top right." />
+
+## How rituals differ from board automations
+
+A [board automation](/agents/cloud-agent-integration/#send-an-item-to-an-agent-with-a-transition) starts an agent when a work item changes state. The session belongs to that item and reports in its comments and activity.
+
+A ritual starts on a clock. Its session belongs to the ritual, and what it did appears on the ritual's run. It has no work item, so it never posts a comment on its own and never links a pull request to an item. When the prompt asks for it, the agent can create items or comment on them, but only if the relay allows it. See [What a ritual can change in ShipLean](#what-a-ritual-can-change-in-shiplean).
+
+## Turn Rituals on
+
+Rituals is off for every project until a project admin turns it on. It needs two things first: an agent connection and a repository, both set in the project's **General** settings. An agent connection also needs [agent-relay](/agents/cloud-agent-integration/#run-rituals-through-agent-relay) or another receiver that understands ritual sessions.
+
+1. Open **Project settings** and choose **Rituals**.
+2. Tick **Run prompts on a schedule in** your project key, then save.
+
+Without a live agent connection the box can't be ticked, and the tab offers **Go to General** instead. Once Rituals is on, the tab shows how many rituals are on and when the next one runs, and the side menu gets **Rituals**.
+
+Turning Rituals off stops new runs and deletes nothing. A run that comes due while it is off is recorded as blocked.
+
+## What members and admins can do
+
+| | Admin | Member |
+|---|---|---|
+| See rituals and their runs | Yes | Yes |
+| Create, edit and switch rituals on and off | Yes | No |
+| Run now, reply to a question, Stop a run | Yes | No |
+| Turn Rituals on or off for the project | Yes | No |
+
+A member sees an empty page that says an admin can add rituals, and no mark in the side menu.
+
+## Write a ritual
+
+Choose **New ritual**. An empty Rituals page also offers three starters that fill the form in for you to change: **Dependency check**, **Stale pull request sweep** and **Backlog tidy**. The form has:
+
+- **Name**, up to 200 characters.
+- **Schedule**, described below.
+- **Prompt**, in Markdown, up to 20,000 characters. The agent also gets the project's repository and base branch.
+- **Agent connection**. It starts as the project default. Choose another connection to use it for this ritual only.
+
+**Save and turn on** saves a new ritual and starts its schedule. On an existing ritual, the switch beside its name turns it on and off, and **Edit** opens the form again.
+
+<ProductShot name="ritual-form" alt="The New ritual form with the name Nightly dependency check, a schedule of Mon to Fri at 02:00 in Bangkok, a prompt, and the agent connection. A side panel says Weekdays at 02:00, Saved as 0 19 * * 0-4 UTC, and lists the next five runs in local time and UTC." />
+
+### Choose a time
+
+You pick the time in your own time zone. The **How often** menu offers:
+
+| Choice | You set |
+|---|---|
+| Every day | A time |
+| On days of the week | The days, and a time |
+| Once a month | A day from 1 to 27, and a time |
+| Every few hours | Every 1, 2, 3, 4, 6, 8 or 12 hours, starting at a time |
+| Custom cron (UTC) | A five-field cron expression, typed in UTC |
+
+ShipLean turns your time into UTC using the offset your zone has on the day you save, and stores one UTC schedule. Daylight saving is ignored on purpose, so the UTC time never moves. If your clocks change, a ritual you set for 02:00 runs an hour earlier or later by your clock until you save it again. The panel on the right of the form shows the schedule as saved and the next five runs in your time zone and in UTC. Check it before you save.
+
+For example, **Weekdays at 02:00** saved from Bangkok (UTC+7) is stored as `0 19 * * 0-4`, which is 19:00 UTC from Sunday to Thursday. The day shifts because 02:00 in Bangkok is still the previous day in UTC.
+
+A ritual runs at most once an hour. A schedule that would run more often is refused with the message "Runs must be at least 1 hour apart."
+
+When you open a ritual later, ShipLean reads the stored schedule back in your zone. One that fits none of the choices in your zone opens as Custom. Other people see the times in their own zone, with the UTC time beside them.
+
+## Run now
+
+On a ritual's page, **Run now** starts a run at once. It works on a ritual that is switched off, and it doesn't change when the next scheduled run is due. It is refused while a run of that ritual is still going, when the run can't start, and within a minute of the last **Run now**. The page shows the reason beside the button.
+
+## Read the runs
+
+Open a ritual to see its runs, newest first. Each row shows when it was due, its state, what happened, what started it (**Schedule**, or a person's name and **Run now**) and how long it took. Open a row to see the agent's steps and its closing message.
+
+<ProductShot name="ritual-runs" alt="A ritual's page, Nightly dependency check, with Run now and Edit buttons. The runs table shows Completed, Skipped and Failed runs. The first run is open and shows the agent's steps and its closing message. The side panel shows the schedule, who the ritual runs as and the connection." />
+
+The closing message is the agent's last message, shown as plain text. It is the line you see in the list, so the prompt should say what it must contain.
+
+### Run states
+
+| State | What it means | What to do |
+|---|---|---|
+| Starting | The run is waiting for the agent connection to take it. | Nothing. |
+| Working | The agent is on it. | Nothing. |
+| Needs input | The agent asked a question. | [Answer it](#answer-a-question), or Stop the run. |
+| Completed | The agent finished. | Nothing. |
+| Failed | The agent reported an error, or the connection didn't take the job. | Open the run for the reason and fix it. If the reason says the relay doesn't know the session's mode, the relay is too old for rituals: [upgrade it](/agents/cloud-agent-integration/#run-rituals-through-agent-relay). |
+| Stale | The agent went quiet for 30 minutes. | Open the run and check the relay and the agent. |
+| Canceled | Someone pressed Stop. | Nothing. |
+| Skipped | The run didn't start because of an earlier run, or because ShipLean was down. The row says which. | See below. |
+| Blocked | The run couldn't start. The row says why. | See below. |
+
+A skipped or blocked run is not retried. The next time on the schedule is a new run.
+
+### Why a run was skipped
+
+| What the row says | What to do |
+|---|---|
+| The last run was still going. | Nothing, unless the ritual is too slow for its schedule. Then widen the schedule or shorten the prompt. |
+| The last run was waiting for an answer. | Answer it or stop it. |
+| ShipLean was down until a time, past the limit for a late start, or a count of runs missed while it was down. | See [After downtime](#after-downtime). |
+
+### Why a run was blocked
+
+ShipLean checks these in order, and the first that fails is the reason.
+
+| What the row says | What to do |
+|---|---|
+| Rituals was turned off. | Turn it on in **Project settings**, **Rituals**. |
+| The person it runs as left the project. "*Name* left the project. Save the ritual to run it as you." | An admin opens the ritual and saves it. See [Who a run acts as](#who-a-run-acts-as). |
+| This project has no agent connection. | Choose a connection in the ritual, or in the project's General settings if the ritual uses the project's. |
+| This project has no repository. | Add the repository URL in the project's General settings. |
+
+### The mark in the side menu
+
+**Rituals** in the side menu shows a number when something needs an admin. It counts rituals, not runs. A ritual counts when a run of it waits for an answer, or when a failed, stale or blocked run of it hasn't been opened yet. Opening a run clears it and every older run of that ritual.
+
+## Answer a question
+
+A ritual has no work item to comment on, so a question appears on the run, with a reply box, **Send** and **Stop**. Only an admin can reply or stop.
+
+A run that waits for an answer never times out. While it waits, every later run of that ritual is skipped. The ritual starts again when someone replies and the run ends, or someone stops it. Ask a question only when a wrong guess costs more than the wait.
+
+## Who a run acts as
+
+A scheduled run acts as the admin who last saved the ritual. **Run now** acts as the admin who pressed it. The run page names the person. For agent-relay, that person's email must be on the relay's allowed users list.
+
+If that person leaves the project, the next scheduled run is blocked. The ritual's page shows that its run-as person is no longer a member. Any admin who opens the ritual and saves it becomes the person the scheduled runs act as. The form tells you when saving will change this.
+
+### What a ritual can change in ShipLean
+
+By default, a ritual's agent can't read or change ShipLean's work items. The agent starts with no ShipLean connection, so it can read and write the repository but can't create a story or comment on one. If the prompt asks for items, the agent says in its closing message what it couldn't do. Of the three starters, **Backlog tidy** needs items for everything it does, and **Dependency check** needs them for the stories about major versions.
+
+Whoever runs the relay can allow it. They set `RELAY_RITUAL_MCP_CONFIG` on the relay and sign in to ShipLean once on the relay's host. See [Run rituals through agent-relay](/agents/cloud-agent-integration/#run-rituals-through-agent-relay).
+
+After that, every ritual on that relay reads and writes ShipLean as the person who signed in on the relay's host, not as the person who saved the ritual, and in every project that person can open. Ask the operator to use an account that belongs only to the projects whose rituals need it.
+
+## After downtime
+
+Runs missed while ShipLean was down are not replayed. When ShipLean comes back and finds several due times in the past, it starts the latest one if it is still inside the late-start limit, and records the older ones as one skipped run that says how many it covers.
+
+The limit is the smaller of half the schedule's interval and six hours. A run that would start later than that is not started, and its row says "ShipLean was down until 09:10, past the 6-hour limit for a late start." (the limit can also read "30-minute" or "90-minute"). A run that starts late says so: "ShipLean was down at 02:00, so this run started late." Its **Started by** column shows when it really started, as in "Schedule, at 05:40". A latest due time inside the limit follows the normal rules, so it is still skipped if the previous run is waiting for an answer.
+
+With more than one ShipLean node, each due time still starts one run.
+
+## Write a good prompt
+
+A ritual runs with nobody watching, so the prompt has to make sense alone.
+
+- Give it one job. "Check for outdated packages and open one pull request for the safe updates" is a ritual. Three chores in one prompt make a run that is hard to read and slow to finish, and a slow run makes the next one skip.
+- Say what the last message should say. It is the line each run shows in the list. Ask for the result in a sentence or two, with the links: "End with how many packages are behind, and the pull request or item you opened."
+- Say where the output goes. If you want an item or a comment, say which, and check that the relay allows ShipLean access. Without it the agent can't make one.
+- Say when to ask. To ask a question, the agent ends its turn with one fenced block, and agent-relay posts its text as the question:
+
+  ````markdown
+  ```shiplean-question
+  Is 3.2 released, or should I compare the docs with 3.1?
+  ```
+  ````
+
+  Any other final message is the closing message. Tell the agent what to do when it can decide alone: "If you can't tell, compare with the latest release and say so."
