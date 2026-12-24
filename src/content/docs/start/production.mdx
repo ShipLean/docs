@@ -31,7 +31,7 @@ You can also use [Cloudflare Tunnel](https://developers.cloudflare.com/cloudflar
 
 ## Set the instance URL
 
-In **Instance settings**, set the base URL to the public HTTPS address that people and agents use to reach ShipLean. Agents' MCP tokens are bound to this URL. Changing it invalidates that audience. It disconnects every agent, and each agent must connect again.
+In **Instance settings**, set the base URL to the public HTTPS address that people and agents use to reach ShipLean. Agents' MCP tokens are bound to this URL. Changing it invalidates that audience. It disconnects every agent, and each agent must connect again. [Cursor cloud agents](/agents/cursor-cloud/#what-you-need) that ShipLean starts also use this address, unless their connection names another.
 
 This also gives MCP attachment upload and download links a usable public origin. A gateway that connects to an internal name such as `shiplean.default.svc` does not, by itself, tell ShipLean the public address. If you leave the base URL blank, the gateway must connect from an address listed in `SHIPLEAN_TRUSTED_PROXIES` **and** forward the external host in `X-Forwarded-Host` and scheme in `X-Forwarded-Proto`. The forwarded host must not be cluster-local. Do not trust arbitrary peers or forwarded headers.
 

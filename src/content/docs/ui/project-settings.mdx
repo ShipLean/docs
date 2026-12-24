@@ -33,7 +33,7 @@ ShipLean takes national public holidays for the chosen country from the free Nag
 
 ## Choose an agent for the project
 
-On **General**, the **Agent** section chooses the agent connection, repository URL, and base branch that cloud agents use for this project. Select **None** to turn off cloud agents. See [cloud agent integration](/agents/cloud-agent-integration/#set-up-a-project).
+On **General**, the **Agent** section chooses the agent connection, repository URL, and base branch that cloud agents use for this project. Select **None** to turn off cloud agents. The connection can be a receiver of your own or [Cursor](/agents/cursor-cloud/). See [cloud agent integration](/agents/cloud-agent-integration/#set-up-a-project).
 
 ## Set bug severity weights
 
@@ -89,6 +89,8 @@ On **Integrations**, the **GitHub issues** section lets a project turn new issue
 - **Run as** is the project member the agent works as. Every comment ShipLean writes about an issue is authored by this person. Intake can't be turned on without one.
 - **Max rounds** is how many times the agent may rewrite a proposal after feedback.
 
+Use a relay connection for a project that takes GitHub issues. A [Cursor agent is not held to read-only](/agents/cursor-cloud/#cursor-or-a-receiver) while it works from an outside person's issue.
+
 The proposal instructions are the **Issue proposal** prompt on [Ways of working](/ui/ways-of-working/), which this section links to. The Save button in this section is separate from the page's Save.
 
 ## Set up sprint demos
@@ -105,4 +107,4 @@ On **Inspection**, a project admin chooses whether to show agent runs on the pro
 
 ## Turn on Rituals
 
-On **Rituals**, a project admin turns on prompts that an agent runs on a schedule. Tick **Run prompts on a schedule in** the project key and save. It is off until an admin does this, and it needs an agent connection and a repository set in **General**. Without a live connection the box can't be ticked, and **Go to General** takes you to the setting. Turning it off stops new runs and deletes nothing. See [Rituals](/ui/rituals/).
+On **Rituals**, a project admin turns on prompts that an agent runs on a schedule. Tick **Run prompts on a schedule in** the project key and save. It is off until an admin does this, and it needs an agent connection and a repository set in **General**. Without a live connection the box can't be ticked, and **Go to General** takes you to the setting. Turning it off stops new runs and deletes nothing. Use a relay connection: a [Cursor agent can't reach ShipLean from a ritual](/agents/cursor-cloud/#cursor-or-a-receiver). See [Rituals](/ui/rituals/).
