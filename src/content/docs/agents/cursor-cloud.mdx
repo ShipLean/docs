@@ -20,7 +20,7 @@ Choose Cursor if your team already pays for Cursor and you don't want to run an 
 Use a Cursor connection for **Start agent** and board automations. Keep a relay connection as the project's connection if you use these:
 
 - [Rituals](/ui/rituals/). A ritual session has no work item, so the Cursor agent's token is refused. The agent can't reach ShipLean, and a run still going after 25 minutes fails.
-- GitHub issue intake. agent-relay runs a proposal session read-only. ShipLean asks Cursor for no such restriction, so an agent working from an outside person's issue could push to the repository.
+- [GitHub issue intake](/ui/project-settings/). It isn't supported on a Cursor connection yet, so don't turn it on for a project whose connection is Cursor.
 
 A board automation can name a Cursor connection while the project's own connection stays on your relay. **Start agent** always uses the project's connection.
 
