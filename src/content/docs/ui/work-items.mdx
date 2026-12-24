@@ -40,7 +40,9 @@ An Action item is a work item raised from retrospective points. It sits at the s
 
 An Action item raised from retro points starts in New with no sprint. Pulling it into a sprint is the approval to work on it. An Action item created with **+ Add story or bug** on the Taskboard goes into that Taskboard's sprint. On a Feature board it goes under the Feature with no sprint. To raise one from retro points, see [Raising an action item](/ui/sprint-retro/#raising-an-action-item). Action items are not a Jira import target.
 
-An Action item page has a **Why this exists** section. It quotes each retro point the item covers, with a link back to the point. It has a theme menu and a **Type of fix** menu, and **+ Add points** adds more points to the item. An Action item made without retro points has no such section.
+An Action item page has a **Why this exists** section. It quotes each retro point the item covers, with a link back to the point. Points from a project you're not in are counted but not quoted. It has a theme menu and a **Type of fix** menu, and **+ Add points** adds more points to the item. An Action item made without retro points has no such section.
+
+One made by an agent's aggregate analysis also has a description with options, acceptance criteria and a question about which option to take. See [What an analysis puts in an Action item](/ui/sprint-retro/#what-an-analysis-puts-in-an-action-item).
 
 <Shot name="ui-work-items-action-item" alt="An Action item's page with the Why this exists section quoting its retro points, a theme menu, a Type of fix menu and the + Add points button." />
 
@@ -70,7 +72,7 @@ On a Feature the same comment stream is called **Log**, and it lists newest entr
 
 ## Decisions and questions
 
-The **Decisions and questions** section appears on Stories and Features. It shows decisions and questions recorded by an agent, with numbered labels. A decision includes a recommended answer and may include alternatives; the owner can confirm it, choose an alternative, enter another answer, or withdraw it. A question can be open-ended or offer up to six short answers to choose from. The owner answers on the item. Decision changes appear in the item's history; an answer to a question is posted as a Markdown comment in Discussion. An agent that asked a question should continue with independent work or hand back; it should not wait for a reply. The next agent to pick up the item reads the owner's answer. See [agent scopes](/agents/scopes/) for the related MCP tools.
+The **Decisions and questions** section of a work item shows decisions and questions recorded by an agent, with numbered labels. A decision includes a recommended answer and may include alternatives; the owner can confirm it, choose an alternative, enter another answer, or withdraw it. A question can be open-ended or offer up to six short answers to choose from. The owner answers on the item. Decision changes appear in the item's history; an answer to a question is posted as a Markdown comment in Discussion. An agent that asked a question should continue with independent work or hand back; it should not wait for a reply. The next agent to pick up the item reads the owner's answer. See [agent scopes](/agents/scopes/) for the related MCP tools.
 
 <ProductShot name="decisions-questions" alt="Example decisions and questions with an open question, recommended decisions and their Confirm and Change controls." />
 
@@ -96,17 +98,26 @@ To say which Task introduced a bug, open the Bug and choose **+ Caused by** in *
 
 ## Attach files and read history
 
-Use the side rail to upload an attachment or open one already there. What happens when you open it depends on the file:
+Use the side rail to upload an attachment or open one already there. Every work item type and [meetings](/ui/meetings/) have the same list, which shows each file's size. What happens when you open a file depends on what it is:
 
 - **Markdown** opens on its own attachment page.
 - **A video** (MP4, WebM or MOV) plays on its own page. See [Videos](#videos).
 - **An HTML page** (`.html` or `.htm`) opens rendered, in a sandbox. See [HTML pages](#html-pages).
-- **An image** opens in a preview.
-- **Any other file** downloads.
+- **An image** opens in a gallery. See [Images and source files](#images-and-source-files).
+- **A source file**, such as a Python or shell script, opens in a dialog with its code coloured.
+- **Any other file** downloads, including spreadsheets, `.csv`, `.txt`, `.log` and PDF files.
 
 You can remove an attachment from the rail. Attachments stay with the item and can hold research notes, plans, and supporting files.
 
 On a Markdown attachment's page, **Edit** opens the file in the same editor as a description. **Save** replaces the file under the same name, and the old copy is kept as a soft-deleted version. A fenced `mermaid` code block, such as a sequence diagram, is drawn as a diagram in attachments, descriptions and comments. On a wide screen the rendered file and its source both use all the width beside the side panel, so a table with many columns has room, and a very wide window gives plain paragraphs long lines. A small table still sizes to its content. A phone is laid out as before.
+
+### Images and source files
+
+The image gallery steps through every image on the item with the arrows or the arrow keys, and skips other files. A picture opens at its own pixel size. When it is larger than the window, scroll inside the dialog.
+
+The source file dialog works the same way for the item's source files, and has a **Download** button. A file over 512 KB is not shown: the dialog says "This file is too big to show here." and offers the download. A file that turns out not to be text says so too.
+
+On a phone, images open in a [full-screen viewer](/ui/mobile-web/#item-pages-and-attachments).
 
 ### Videos
 
