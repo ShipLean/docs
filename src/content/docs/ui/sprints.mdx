@@ -1,6 +1,6 @@
 ---
 title: "Sprints"
-description: "Review project sprints, dates, goals, capacity, and velocity, create the next sprint, or edit a sprint's name, dates, and goal."
+description: "Review project sprints, dates, goals, capacity, and velocity, create the next sprint, or edit a sprint's name, dates, and goal until it is closed."
 sidebar:
   order: 22
 ---
@@ -38,9 +38,8 @@ While you have not typed a name of your own, the suggestion follows the start an
 Any project member can edit a sprint. Select **Edit sprint** in the sprint header, or **Edit** on the sprint's row in **All sprints**. The rail opens with the sprint's name, start and end dates, and goal filled in. Change what you need and select **Save**. ShipLean closes the rail without saving if nothing changed.
 
 - The end date can't be before the start date, and a sprint's dates can't overlap another sprint. The name must be unused.
-- You can move the dates of a current or future sprint. Work already planned in the sprint stays in it.
-- Once a sprint's end date has passed, its dates are locked and the date fields are disabled. You can still change its name and goal.
-- Moving a current sprint's end date to a day in the past is refused with "A sprint can't be moved to end in the past."
+- You can change the dates until the sprint has both ended and been closed, and a past date is accepted. So if nobody closed a sprint on time, you can still move its end back to free the days the next one needs. Work planned in the sprint stays in it.
+- Once a sprint has ended and been closed, the date fields are disabled and the form says "This sprint is closed, so its dates can't change. Its name and goal can."
 
 <Shot name="ui-sprints-edit" alt="The Edit sprint rail above the sprint list, with the sprint's name, start and end dates, and goal, and Cancel and Save buttons." />
 
@@ -48,7 +47,7 @@ Any project member can edit a sprint. Select **Edit sprint** in the sprint heade
 
 Open **Edit sprint** and choose **Delete sprint** at the bottom of the rail. Confirm the sprint name in the prompt, or cancel. ShipLean deletes a sprint only when it has no work items; if it contains work in any state, the server refuses the deletion and the reason appears in the rail. A sprint named by a retrospective also cannot be deleted. Deleting a sprint does not delete project work. Deletion is permanent.
 
-When you change a sprint's dates, the days available to each member in [its capacity](/ui/planning/#enter-capacity-per-person) are recalculated, so a longer sprint gives more default days.
+When you change a sprint's dates, the days available to each member in [its capacity](/ui/planning/#enter-capacity-per-person) are recalculated, so a longer sprint gives more default days. This also happens when the sprint you edit has already ended. Other ended sprints keep their capacity. An ended sprint counts toward velocity, so moving its dates before you close it can change the velocity average.
 
 ## Start work in the current sprint
 
