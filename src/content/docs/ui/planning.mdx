@@ -93,7 +93,7 @@ ShipLean calculates each member's capacity for you and shows it as read-only poi
 
 **Copy from previous sprint** copies the previous sprint's members, days, and velocity. **Clear** empties the table. A sprint whose table is empty plans against velocity: the page says "No capacity entered: planning uses velocity" followed by the number, and the summary says "No capacity entered".
 
-Days that you leave at the default follow the sprint. When you change the sprint's dates, the project's working days, or its country, or when the holidays change, the default days and each member's capacity update. A number you typed stays as typed, up to the sprint's working days. Sprints that have ended keep the capacity they had, and their Capacity view is read-only.
+Days that you leave at the default follow the sprint. When you change the sprint's dates, the project's working days, or its country, or when the holidays change, the default days and each member's capacity update. A number you typed stays as typed, up to the sprint's working days. Sprints that have ended keep the capacity they had, except one whose dates you edit before it is closed, which is recalculated. The Capacity view of an ended sprint is read-only.
 
 When no capacity has been entered, the team forecast uses the project's calculated velocity or override. Capacity is still shown in story points. It is not hours.
 
