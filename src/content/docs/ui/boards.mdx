@@ -5,6 +5,7 @@ sidebar:
   order: 20
 ---
 
+import ProductShot from '../../../components/ProductShot.astro';
 import Shot from '../../../components/Shot.astro';
 
 Use boards to move work through the states your team has mapped to columns. The Stories board shows Stories, Bugs and Action items. The Features board shows Features. The Epics board shows Epics.
@@ -13,11 +14,11 @@ The addresses are `/p/:key/boards/stories`, `/p/:key/boards/features`, and `/p/:
 
 ## See a board
 
-<Shot name="ui-boards-overview" alt="The Stories board with work arranged in state columns." />
+<ProductShot name="ui-boards-stories" alt="The Stories board with state columns, two swimlanes, a column over its WIP limit, and the Display tags, Swimlanes, card size, Filter and Board settings controls above." />
 
 Open **Boards** in the side menu, then choose **Epics**, **Features** or **Stories** under it. The levels appear under Boards while you are on a board, and **Boards** itself opens Stories. Each board has its own columns and card settings. The Features board can also group cards into one lane per Epic.
 
-<Shot name="ui-boards-epics" alt="The Epics board with Epics arranged in state columns." />
+<ProductShot name="ui-boards-epics-tags" alt="The Epics board with Epics in state columns, some with tags, and one Features roll-up open." />
 
 ## Move a card
 
@@ -31,25 +32,48 @@ To move a card without a mouse, focus it and press **Alt+Arrow** in the directio
 
 On the Features board, choose **By Epic** in the Lanes control. Choose **None** to show one set of columns. The lane choice is saved for your account.
 
-<Shot name="ui-boards-features-lanes" alt="The Features board grouped into Epic lanes." />
+<ProductShot name="ui-boards-lanes" alt="The Features board grouped into Epic lanes, with tags on the cards." />
+
+## Filter the board and show tags
+
+The Epics, Features and Stories boards each have a **Filter** button. It opens a row with a keyword or key box, a **Tags** menu and **Clear**. The Stories board adds people and sprint, the Features board adds owner, Epic and health, and the Epics board adds owner.
+
+A filter hides cards but leaves the column counts and WIP limits as they were. The toolbar says how many cards are hidden, adding "WIP counts include hidden cards" on a window at least 1440 pixels wide, and a column header shows how many it lost, such as "+3 hidden". When no card matches, the board says so under the columns and offers **Clear filter**.
+
+The filter is part of the page address, so a reload or a shared link shows the same cards. Changing the filter doesn't add to your browser history: **Back** leaves the board.
+
+### Show or hide tags
+
+**Display tags** in the toolbar shows or hides tags on the cards. The choice is yours alone and remembered for each board. Until you use it, it is ticked when any card type shows tags, and each type follows the board's [card fields](/ui/board-settings/#choose-card-fields). Once you use it, your choice applies to every card on that board. Compact cards don't show tags, so the box is greyed out there.
+
+### Filter by tag
+
+The **Tags** menu lists the tags on this board with the number of cards that have each, and **No tags** for cards without one. Tick the tags you want, then choose **Any** to show cards with at least one of them, or **All** to show cards that have every one. **No tags** can't be used with **All**. **Find a tag** narrows the list, tags that share a prefix before a colon, such as `area:`, are folded into a group, and **Clear tags** removes only the tag part of the filter.
+
+On a desktop you can also click a tag on a card to filter by it, and click it again to take it off.
+
+<ProductShot name="ui-boards-tags-menu" alt="The Tags menu open on the Features board with two tags ticked, Any selected, and the footer reading 6 of 16 cards. The cards behind it show the picked tags highlighted." />
+
+On a phone, the tags are in the **Filter** sheet and **Display tags** is in the **⋯ More** sheet. Tapping a tag on a card opens the item.
 
 ## Open child work from a roll-up
 
 Feature cards can show roll-ups for their Stories, Bugs and Action items. Epic cards can show roll-ups for their Features, Stories, Bugs and Action items. Select a roll-up to open the child list, then select a child to open it.
 
-<Shot name="ui-boards-rollups" alt="A Feature card with its Stories roll-up expanded." />
+<ProductShot name="ui-boards-child-list" alt="A Feature card with its Stories roll-up expanded into a list of user stories and their states." />
 
 ## Confirm work before marking it done
 
 When you move a Feature with unfinished child work into a Done column, ShipLean opens a confirmation with the children that are not done. Review the list, then confirm the move or cancel it. This check does not appear when no child work is unfinished.
 
-<Shot name="ui-boards-done-confirm" alt="Confirmation listing unfinished child work before a Feature moves to Done." />
+<ProductShot name="ui-boards-confirm-done" alt="Confirmation listing unfinished child work before a Feature moves to Done." />
 
 ## Options
 
 - Choose **Epics**, **Features** or **Stories** under Boards in the side menu to change level.
 - On Stories, turn swimlanes on or off when the board has lanes configured.
 - On Features, choose **Swimlanes**, the default, **By Epic** or **None** for lanes.
+- Tick **Display tags** to show tags, and use **Filter** to narrow the cards.
 - Open **Board settings** to change this board's columns, card fields, styles, tag colours, annotations, and other available options. See [Board settings](/ui/board-settings/).
 
 ### Keyboard shortcuts
