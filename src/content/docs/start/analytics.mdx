@@ -39,6 +39,18 @@ These events cover the [Feature timeline](/ui/feature-timeline/) and its agent t
 
 Compare `timeline.opened` and `timeline.bar_selected` with views of the Feature page, and `feature.timeline_viewed` with `get_work_item` events whose `item_type` is `feature`. `get_work_item` events carry `item_type`, the type of the item the agent read. Other tools' events do not carry it.
 
+### Board tag, ritual and agent connection events
+
+| Event | When it is sent | Extra properties |
+| --- | --- | --- |
+| `board.tag_filtered` | Someone starts filtering a board by tag. Adding a second tag, removing one and clearing send nothing. | `level`: the board. `from`: `menu` or `card`. |
+| `board.tags_displayed` | Someone changes **Display tags**. | `level`, and `enabled`: what the box became. |
+| `ritual.mcp_create_called` | An agent calls `create_ritual`, to preview or to save. | None. |
+| `ritual.saved` | A ritual is created or edited. An agent's save is marked as coming through the agent connection. | None. |
+| `instance.agent_connection_created` | An instance admin adds an agent connection. | `connection_type`: `linear-compatible` or `cursor-cloud`. |
+
+The tag events never carry a tag's name or how many were picked. Compare `board.tag_filtered` with `board.filter_opened` for the same board and weeks, and `ritual.saved` from agents with `ritual.saved` from the web.
+
 ## What is never collected
 
 - **No free text.** Titles, descriptions, comments, search queries, attachment names, project names, state names, and addresses people type are never sent. Events carry only ids, fixed event names, short fixed values, numbers, and true or false.
