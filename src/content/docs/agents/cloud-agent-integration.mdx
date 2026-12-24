@@ -1,13 +1,18 @@
 ---
 title: "Cloud agent integration"
-description: "Start a cloud agent from a state transition, follow its session on the work item, and build a receiver that reports back to ShipLean."
+description: "Start a cloud agent from a state transition, follow its session on the work item, on a Linear-compatible receiver or a Cursor cloud agent."
 sidebar:
   order: 37
 ---
 
-Cloud agent integration starts an agent when a person moves a work item through a state transition that you set up. ShipLean sends the item to a receiver that you run or choose. The agent works in the repository you name, then reports progress back to ShipLean. The item's **Agent** panel shows the session as it runs.
+Cloud agent integration starts an agent when a person moves a work item through a state transition that you set up. ShipLean hands the item to an agent connection. The agent works in the repository you name, then reports progress back to ShipLean. The item's **Agent** panel shows the session as it runs.
 
-The receiver is outside ShipLean. ShipLean speaks Linear's agent protocol, so any receiver written for Linear's agent API works with it. This page covers the setup, what ShipLean does, and the contract a receiver must follow.
+There are two types of connection:
+
+- **Linear-compatible webhook**: ShipLean sends the item to a receiver that you run or choose, such as agent-relay. ShipLean speaks Linear's agent protocol, so any receiver written for Linear's agent API works with it.
+- **Cursor cloud agent**: ShipLean calls Cursor, which runs the agent on its cloud or your self-hosted pool. It is new and not yet verified against the live service. See [Cursor cloud agents](/agents/cursor-cloud/).
+
+This page covers what both types share, then the setup and the contract for a Linear-compatible receiver.
 
 This integration is separate from the MCP connections in [Connect an agent](/agents/connect/). An MCP agent works through your own sign-in and never starts a session by moving an item.
 
@@ -15,11 +20,11 @@ This integration is separate from the MCP connections in [Connect an agent](/age
 
 - An **instance admin** adds the agent connection in instance settings.
 - A **project admin** chooses the connection, the repository, and the base branch for a project, and sets up the transitions that send items to an agent.
-- The **receiver operator** runs the service that receives the webhook and calls back.
+- The **receiver operator**, for a Linear-compatible connection, runs the service that receives the webhook and calls back.
 
 ## Add an agent connection
 
-Instance admins open **Instance settings** and choose the **Agents** tab, at `/instance/agents`. Select **Add connection**, then enter:
+Instance admins open **Instance settings** and choose the **Agents** tab, at `/instance/agents`. Select **Add connection** and pick the **Type**. For **Cursor cloud agent**, see [Add a Cursor connection](/agents/cursor-cloud/#add-a-cursor-connection). For **Linear-compatible webhook**, enter:
 
 - **Name**: up to 80 characters. Shown on the Agent panel and in comments the agent writes.
 - **Receiver URL**: where ShipLean sends the webhook. Use `https`, or `http` on `localhost` only.
@@ -31,7 +36,7 @@ ShipLean creates two secrets for the connection:
 
 Both secrets appear once, in a dialog. Copy them into the receiver before you close it. ShipLean keeps only a hash of the callback token and cannot show either secret again.
 
-For each connection, you can edit the name and receiver URL, regenerate the signing secret, regenerate the callback token, or archive it. Each regeneration asks you to confirm and gives the new secret or token once. After you regenerate a value, give the new value to the receiver. Archiving stops projects from picking the connection. A project that still points at an archived connection cannot start an agent until you choose another connection.
+For each Linear-compatible connection, you can edit the name and receiver URL, regenerate the signing secret, regenerate the callback token, or archive it. Each regeneration asks you to confirm and gives the new secret or token once. After you regenerate a value, give the new value to the receiver. Archiving stops projects from picking the connection. A project that still points at an archived connection cannot start an agent until you choose another connection.
 
 
 ## Set up a project
@@ -72,7 +77,7 @@ A transition fires when its **From** state is the state the item left, or when i
 When a person moves an item through a transition, ShipLean starts a session:
 
 1. ShipLean records a new session on the item, with the state **Starting**.
-2. ShipLean sends the agent a `created` webhook. The webhook carries the item, its parent, its Feature, its comments, the repository, and the transition's prompt as guidance.
+2. ShipLean sends the job to the connection: a `created` webhook to a receiver, or a request to Cursor to create an agent. It carries the item, its parent, its Feature, its comments, the repository, and the transition's prompt as guidance.
 3. The agent acknowledges the session and reports progress. The panel updates as it does.
 
 Each item can have only one live session. If the item already has a session that is starting, working, or waiting for input, a matching move does not start a second one.
@@ -86,7 +91,7 @@ Creating an item directly in the **To** state does not fire a transition. Neithe
 
 Use **Start agent** on the Agent panel for these cases, or when an expected session never appeared. A start can also be lost if ShipLean restarts at the moment of the move.
 
-Comments from people also reach the agent. When a person comments on an item with a live session, ShipLean sends the agent a `prompted` webhook with the comment. Use this to answer a question the agent asks or to give it more context.
+Comments from people also reach the agent. When a person comments on an item with a live session, ShipLean passes the comment to the agent, as a `prompted` webhook or a Cursor follow-up. Use this to answer a question the agent asks or to give it more context.
 
 ### Sprints
 
@@ -121,20 +126,22 @@ Earlier sessions for the item stay under **Earlier sessions**. Open one to see i
 When a session ends, a **Why it ended** box gives the reason. See [Why an agent session ended](/agents/session-troubleshooting/) for each reason and what to do about it.
 
 
+A Cursor session ends when Cursor's run does, and does not wait in **Needs input**. See [Start an agent](/agents/cursor-cloud/#start-an-agent).
+
 A session becomes **Stale** when it has been silent for 30 minutes while starting or working. A stale session no longer blocks a new start.
 
 ## Stop, start again, and retries
 
-While a session is live, the panel shows **Stop**. Select it to ask the agent to stop. The panel shows **Stopping…** until the agent answers. The agent should send a response, and the session then ends as **Canceled**. If the agent does not answer within 10 minutes, ShipLean cancels the session itself and drops any follow-up messages it had not sent yet.
+While a session is live, the panel shows **Stop**. Select it to ask the agent to stop. ShipLean cancels a Cursor run itself. A receiver is asked to stop, and the panel shows **Stopping…** until it answers. The agent should send a response, and the session then ends as **Canceled**. If the agent does not answer within 10 minutes, ShipLean cancels the session itself and drops any follow-up messages it had not sent yet.
 
 Select **Start agent** when no session is live to start a new one. Use it after a session is stale, canceled, failed, or completed, or when an expected session never appeared.
 
-ShipLean retries a webhook that the receiver does not accept:
+ShipLean retries a delivery that fails. A Cursor refusal for lack of room is the exception: the session fails at once, with a **Retry** button ([When there is no room](/agents/cursor-cloud/#when-there-is-no-room)).
 
 - A `created` webhook is retried once, one minute after the first attempt. If the retry fails too, the session becomes **Failed**.
 - A `prompted` webhook is retried after 1 minute, 1 hour, and 6 hours. If all retries fail, that message is marked failed, the session keeps running, and the panel does not change its state.
 
-A delivery counts as accepted only when the receiver answers `200 OK` within 5 seconds. ShipLean does not follow redirects, so any redirect counts as a failure.
+A webhook counts as accepted only when the receiver answers `200 OK` within 5 seconds. ShipLean does not follow redirects, so any redirect counts as a failure.
 
 Project admins can read every try in the **Delivery** list on a session that has ended, and instance admins can check a connection with **Test connection**. See [Delivery attempts](/agents/session-troubleshooting/#delivery-attempts) and [Test connection](/agents/session-troubleshooting/#test-connection).
 
@@ -157,6 +164,8 @@ Project admins can read every try in the **Delivery** list on a session that has
 Only ritual turns get these servers. Every ritual on the relay then reads and writes ShipLean as the person who signed in, not as the person who saved the ritual, and in every project that person can open. Any admin who can save a ritual prompt therefore has that access. Sign in with an account that belongs only to the projects whose rituals need it. A wrong setting refuses ritual runs without quoting the file, because it can hold a token.
 
 ## Receiver contract
+
+This section and the run log below are for Linear-compatible connections. A Cursor agent reports over MCP instead.
 
 Build the receiver to these rules. Any receiver that follows Linear's agent API works with ShipLean.
 
@@ -253,7 +262,8 @@ The body must be `text/plain` and at most 1 MiB. ShipLean saves it as an attachm
 
 ## Limits
 
-- Each project uses one agent connection. An item has at most one live session.
+- Each project uses one agent connection, and a transition can name another. An item has at most one live session.
+- A Cursor connection also [limits live sessions per project](/agents/cursor-cloud/#when-there-is-no-room).
 - Only a move that a person makes through a transition starts a session. Creating an item, imports, webhooks, bulk changes, and MCP agents never start one.
 - An MCP client that sends no name can look like a person to ShipLean. A move it makes through a transition can then start a session.
 - ShipLean ignores a move whose change is more than 5 minutes old when it handles the event.

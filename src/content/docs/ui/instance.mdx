@@ -6,6 +6,7 @@ sidebar:
 ---
 
 import Shot from '@/components/Shot.astro';
+import ProductShot from '@/components/ProductShot.astro';
 
 Instance settings let instance admins manage the ShipLean installation and see projects across it. You need instance-admin access to use these settings.
 
@@ -49,11 +50,13 @@ Open **Analytics** to send usage events to Umami or PostHog. Analytics is off un
 
 ## Manage agent connections
 
-Open **Agents** to add, edit, regenerate the secrets of, or archive the Linear-compatible connections that cloud agents use. Each connection's signing secret and callback token appear once, when you create or regenerate them. See [cloud agent integration](/agents/cloud-agent-integration/#add-an-agent-connection).
+Open **Agents** to add, edit or archive the connections that cloud agents use. There are two types. A [Linear-compatible connection](/agents/cloud-agent-integration/#add-an-agent-connection) points at your own receiver. Its signing secret and callback token appear once, when you create or regenerate them. A [Cursor connection](/agents/cursor-cloud/#add-a-cursor-connection) holds a Cursor API key and runs agents on Cursor.
+
+<ProductShot name="cursor-connections-list" alt="Agent connections list with a relay connection and a Cursor connection on a self-hosted pool, each with Test connection, Edit and Archive." />
 
 ## Check an agent connection
 
-On the **Agents** tab, each connection shows when it last delivered a job and how many deliveries failed in the last 24 hours. Select **Test connection** to send the receiver a signed ping and see what it answers. The ping is not counted as a delivery. An archived connection has no button. See [Why an agent session ended](/agents/session-troubleshooting/#test-connection) for what each answer means.
+On the **Agents** tab, each connection shows when it last delivered a job or started an agent, and how many deliveries failed in the last 24 hours. Select **Test connection** to check it. A receiver gets a signed ping, which is not counted as a delivery. For Cursor, ShipLean [checks the key](/agents/cursor-cloud/#test-connection). An archived connection has no button. See [Why an agent session ended](/agents/session-troubleshooting/#test-connection) for what each answer means.
 
 ## Check Inspection
 

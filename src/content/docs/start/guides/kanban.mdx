@@ -5,6 +5,7 @@ sidebar:
   order: 13
 ---
 
+import ProductShot from '../../../../components/ProductShot.astro';
 import Shot from '../../../../components/Shot.astro';
 
 Use a board to follow work as it moves through your team's workflow. For Kanban, keep work in the backlog and move cards across the board as their state changes. You do not need to create or plan sprints.
@@ -23,7 +24,9 @@ See [Board settings](/ui/board-settings/) for state mapping and saving changes.
 
 Set a WIP limit on a middle column to show when its card count is over the limit. The first and last columns cannot have a WIP limit. A limit is a visible signal for the team, not a block on moving work.
 
-<Shot name="guide-kanban-wip" alt="Board showing a WIP limit and a column over that limit." />
+<ProductShot name="ui-boards-stories" alt="Board showing WIP limits, with the In progress column over its limit." />
+
+You can [filter a board](/ui/boards/#filter-the-board-and-show-tags), for example by tag, to look at one part of the work. Cards the filter hides still count toward WIP limits.
 
 Use split columns when one state needs a clearer handoff. A middle column can be split into **Doing** and **Done** halves. The split does not create another state. Both halves represent the states mapped to that column.
 

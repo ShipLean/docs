@@ -1,0 +1,121 @@
+---
+title: "Cursor cloud agents"
+description: "Run work items on Cursor cloud agents, on Cursor's cloud or your own self-hosted pool, without an agent-relay host."
+sidebar:
+  order: 37.2
+---
+
+import ProductShot from '@/components/ProductShot.astro';
+
+A Cursor connection runs a work item on a Cursor cloud agent. ShipLean calls Cursor's Cloud Agents API itself, and the agent reports back to the item over MCP. The agent runs on Cursor's cloud or on your team's self-hosted pool.
+
+:::caution[Not yet verified against Cursor]
+This connection type is new and has not been run against the live Cursor API. It was built from Cursor's documentation and tested against a stand-in, so try it on an item you can afford to lose before you rely on it.
+:::
+
+## Cursor or a receiver
+
+Choose Cursor if your team already pays for Cursor and you don't want to run an agent-relay host. Choose a [Linear-compatible connection](/agents/cloud-agent-integration/) if you run your own receiver.
+
+Use a Cursor connection for **Start agent** and board automations. Keep a relay connection as the project's connection if you use these:
+
+- [Rituals](/ui/rituals/). A ritual session has no work item, so the Cursor agent's token is refused. The agent can't reach ShipLean, and a run still going after 25 minutes fails.
+- [GitHub issue intake](/ui/project-settings/). It isn't supported on a Cursor connection yet, so don't turn it on for a project whose connection is Cursor.
+
+A board automation can name a Cursor connection while the project's own connection stays on your relay. **Start agent** always uses the project's connection.
+
+## What you need
+
+- A Cursor team API key with the agent scope.
+- Unless you choose to run everything as the key's own account, each person who starts agents must be an active member of the Cursor team, under the same email as in ShipLean.
+- A repository URL on the project. ShipLean sends Cursor the URL and base branch but no Git credential, so Cursor needs its own access to the repository.
+- An address where the agent can reach ShipLean. This is the instance [base URL](/start/production/#set-the-instance-url), or the connection's own **ShipLean address for agents**. It must be `https`, apart from `localhost`. Agents on Cursor's cloud have to reach it from the internet. Pool workers only have to reach it from your network.
+
+If a sign-in gateway sits in front of ShipLean, `/mcp` must accept the agent's bearer token. See [session tokens](/agents/auth/#session-tokens-for-cursor-agents).
+
+What Cursor receives: the item, its parent, its Feature, their comments, the prompt, the repository and a token for this session.
+
+## Add a Cursor connection
+
+An instance admin opens **Instance settings**, then **Agents**, selects **Add connection** and picks the type **Cursor cloud agent**.
+
+<ProductShot name="cursor-connection-form" alt="The form for a Cursor connection, with name, API key, who agents run as, a self-hosted pool, model, ShipLean address, pull request and demo boxes, and the live session limit." />
+
+| Field | What to enter | Default |
+| --- | --- | --- |
+| **Name** | Up to 80 characters. It appears on the Agent panel and on the agent's comments. | None |
+| **API key** | The Cursor team key. | None |
+| **Agents run as** | **The person who starts them**: the key mints a one-hour token for that person's email. **The key's own account**: every agent runs as one Cursor account, for an install with one person. | The person who starts them |
+| **Self-hosted pool** | A pool name. Leave it empty to use Cursor's cloud. | Empty |
+| **Default model** | A model your key offers, or **Cursor's default**. | Cursor's default |
+| **ShipLean address for agents** | Only if agents reach ShipLean somewhere other than the base URL. No path or query. | Empty |
+| **Cursor opens the pull request** | Turn it off to have the agent open the pull request itself. | On |
+| **The pool's image can record demos** | Says the image has ffmpeg and Python 3. ShipLean saves this but does not yet check it before a demo session starts. | Off |
+| **Live sessions per project** | From 1 to 50. | 5 |
+
+ShipLean checks the key with Cursor when you save, and saves nothing if Cursor refuses it.
+
+The **Default model** list is filled from Cursor using the saved key, so it is disabled while you add the connection. Save, select **Edit**, and pick the model. The model applies to every session on the connection. A board automation can choose another connection, but not another model.
+
+### Test connection
+
+Select **Test connection** on the row. ShipLean lists the key's models and, when agents run as the person who starts them, mints a token for your own email. **Answered 200 OK** means both worked. Otherwise the line says which step Cursor refused. A test starts no agent.
+
+### The API key
+
+The key is stored encrypted with ASP.NET Data Protection, whose keys live in ShipLean's PostgreSQL database, so protect the database and its backups. After saving, only the last four characters show. To rotate it, select **Edit**, then **Replace key**. A blank replacement keeps the saved key. If ShipLean reports that a saved key can no longer be read, enter it again.
+
+ShipLean calls `https://api.cursor.com`. The form has no field for this address. It can be changed through the instance API, and that request must include the API key again, so a saved key is never sent to a new address.
+
+To stop using a connection, select **Archive**.
+
+## Start an agent
+
+A project admin picks the connection under **Agent** in [Project settings](/agents/cloud-agent-integration/#set-up-a-project). Then a project member selects **Start agent** on an item, or a [board transition](/agents/cloud-agent-integration/#send-an-item-to-an-agent-with-a-transition) sends the item to the agent.
+
+The session belongs to the person who started it or moved the item. In ShipLean the agent acts as that person, and what it writes carries the connection's name.
+
+A comment on the item while the session is live goes to Cursor as a follow-up to the running agent. The session ends when Cursor's run ends, and the agent's final answer is posted on the item. A Cursor session does not wait in **Needs input**: a question the agent raises with `ask` stays on the item for you and the next agent. Comments after the end don't restart it. Select **Start agent** again.
+
+## What the agent can do in ShipLean
+
+The agent connects to `/mcp` with a token made for its session. It has read and write access, never plan, and can call only these [tools](/agents/tools/):
+
+`get_work_item`, `comment`, `update_progress`, `report_task`, `add_commits`, `attach_markdown`, `record_decisions`, `ask`, `attach_run_log`
+
+It can use them on the session's item and that item's direct children. A call that names any other item is refused. The token stops working when the session ends or goes stale, and when its creator is disabled or leaves the project.
+
+This limits what the agent can do in ShipLean. What it can do in your repository and on the worker is set in Cursor and in your pool.
+
+## Stop and timeouts
+
+**Stop** cancels the Cursor run and ends the session as **Canceled**. ShipLean then archives the agent. It does the same when it ends a session for any other reason. Cancelling a run from inside Cursor also ends the session as **Canceled**.
+
+| When | What happens |
+| --- | --- |
+| Cursor has not started the run after 15 minutes | ShipLean cancels it and the session fails. |
+| The agent has made no call to ShipLean 25 minutes after its run was created | The session fails: "The agent couldn't reach ShipLean within 25 minutes of its run being created." Check the address and the network first. |
+| Nothing has been heard for 30 minutes | The session becomes **Stale**. An open, running Cursor stream keeps a session from going stale. |
+
+## When there is no room
+
+Two limits can stop a start.
+
+The connection's **Live sessions per project** counts live implementation and demo sessions in one project. At the limit the Agent panel hides **Start agent** and says "This agent connection is at its limit of running sessions for the project. Try again when one has finished." A board automation starts nothing. Two starts at the same moment can both get through.
+
+Cursor can also refuse, for example when a pool has no free worker. The session ends **Failed** with "The agent platform had no room" and Cursor's reason. ShipLean never retries this by itself. If Cursor refuses a follow-up comment for lack of room, the session keeps running and that comment is not delivered.
+
+<ProductShot name="agent-panel-capacity" alt="Agent panel showing a failed Cursor session because the pool had no free workers, with a Retry button." />
+
+Select **Retry** to start a new session. Like **Start agent**, it uses the project's connection, even when a board automation sent the failed session to a different one, and it does not repeat the automation's prompt.
+
+For other endings, see [Why an agent session ended](/agents/session-troubleshooting/).
+
+## Self-hosted pools
+
+Enter the pool's name in **Self-hosted pool**. Agents on Cursor's cloud call ShipLean directly over HTTP. A pool worker instead runs a small stdio relay that ShipLean sends with the agent, so ShipLean can stay on your private network. There is nothing to install or configure in ShipLean for it, but the worker image needs:
+
+- `sh`, and one of `python3` with `ssl`, `node` or `curl`;
+- an `https` route to the ShipLean address. The relay accepts no other scheme and follows no redirect.
+
+The relay gets the address and token through environment variables, so the token is not in a process list. If your workers need a proxy or a private certificate authority, set `HTTPS_PROXY`, `NO_PROXY` and `SSL_CERT_FILE` on them.
