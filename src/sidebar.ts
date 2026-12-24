@@ -236,6 +236,10 @@ export const sidebar = [
         "link": "/agents/cloud-agent-integration/"
       },
       {
+        "label": "Cursor cloud agents",
+        "link": "/agents/cursor-cloud/"
+      },
+      {
         "label": "Why an agent session ended",
         "link": "/agents/session-troubleshooting/"
       }
