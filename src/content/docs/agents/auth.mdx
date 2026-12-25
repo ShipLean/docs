@@ -7,7 +7,7 @@ sidebar:
 
 import Shot from '@/components/Shot.astro';
 
-ShipLean supports two ways to authenticate MCP requests. Use OAuth when each person connects their own agent. Use a trusted gateway header when a policy proxy has already identified each person.
+ShipLean supports two ways to authenticate the MCP requests of agents that you connect. Use OAuth when each person connects their own agent. Use a trusted gateway header when a policy proxy has already identified each person. A [Cursor cloud agent](#session-tokens-for-cursor-agents) that ShipLean starts gets its own token.
 
 ## OAuth for an agent
 
@@ -88,6 +88,12 @@ Names match exactly, including case. If `SHIPLEAN_MCP_GATEWAY_EMAIL_HEADER` is s
 :::caution[Trust boundary]
 Like the email header, this header is only a claim. Set it only when your gateway writes it and removes any copy that a client sent, and clients can't reach `/mcp` directly. A client that can set it can act as any person on the list.
 :::
+
+## Session tokens for Cursor agents
+
+When ShipLean starts a [Cursor cloud agent](/agents/cursor-cloud/), it makes a token for that session, sends it to Cursor, and keeps only a hash. There is nothing to set up or consent to. The token acts as the person who started the session, with read and write access to a [short list of tools](/agents/cursor-cloud/#what-the-agent-can-do-in-shiplean) on the session's item and its direct children. It works only while the session is live and that person is active and still a member of the project. It is not listed under **Connected agents**. To cut it off, select **Stop** on the item.
+
+A gateway in front of `/mcp` has to let these requests through with their `Authorization` header. It must not add the email header to them, because a usable email header wins over the token and gives the request that person's full gateway access.
 
 ## Compare the options
 

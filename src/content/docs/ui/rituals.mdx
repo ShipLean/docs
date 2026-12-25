@@ -76,6 +76,22 @@ A ritual runs at most once an hour. A schedule that would run more often is refu
 
 When you open a ritual later, ShipLean reads the stored schedule back in your zone. One that fits none of the choices in your zone opens as Custom. Other people see the times in their own zone, with the UTC time beside them.
 
+### Ask an agent to create a ritual
+
+A project admin can also ask a connected agent to create one, for example:
+
+```text
+Create a ritual in SHIP that runs every weekday at 02:00 and checks for outdated packages.
+It should open one pull request for the safe updates and end with the link.
+Show me the next runs before you save it.
+```
+
+The agent uses `create_ritual`. Rituals must already be on, and the same limits apply as on the form: the name, prompt, schedule choices, one run an hour at most, and only a live agent connection. The first call is a preview that saves nothing. It shows the schedule and the next runs in your time zone and in UTC. The agent saves when it sends the same arguments again with the preview's plan, within 15 minutes. The ritual then runs as you.
+
+The time the agent sends is read in the time zone on [your profile](/ui/profile/), or in UTC if it has none, and the preview names the zone. A custom cron expression is in UTC.
+
+An agent can only create a ritual. Editing, switching it on or off, **Run now** and replying to a run stay in the web app.
+
 ## Run now
 
 On a ritual's page, **Run now** starts a run at once. It works on a ritual that is switched off, and it doesn't change when the next scheduled run is due. It is refused while a run of that ritual is still going, when the run can't start, and within a minute of the last **Run now**. The page shows the reason beside the button.
@@ -146,6 +162,8 @@ By default, a ritual's agent can't read or change ShipLean's work items. The age
 Whoever runs the relay can allow it. They set `RELAY_RITUAL_MCP_CONFIG` on the relay and sign in to ShipLean once on the relay's host. See [Run rituals through agent-relay](/agents/cloud-agent-integration/#run-rituals-through-agent-relay).
 
 After that, every ritual on that relay reads and writes ShipLean as the person who signed in on the relay's host, not as the person who saved the ritual, and in every project that person can open. Ask the operator to use an account that belongs only to the projects whose rituals need it.
+
+The same access includes `create_ritual`. If the relay is signed in as a project admin, a ritual's own agent can reach it and could create more rituals. The tool tells agents not to, but nothing enforces that. Sign the relay in as a member who is not an admin.
 
 ## After downtime
 

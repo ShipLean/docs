@@ -122,6 +122,29 @@ The button is most prominent on a **Can be improved** point, where it is a fille
 
 The Action item quotes each point it covers and links back to it. Every ticked point counts as decided and shows a pin to the new item, and the new item appears in the **Action items** section of the rail. The theme you chose becomes the Action item's theme. Insights compares how often that theme comes up before and after the Action item closes, and shows whether it helped.
 
+### What an analysis puts in an Action item
+
+An agent that [analyses retro points in aggregate](/work/done/#find-patterns-across-many-retros) writes more than a title. The description of each new Action item has these headings:
+
+- **Problem**: what goes wrong, what it costs and how often. If something already covers part of it, a line says what.
+- **What it looks like**: at least two examples, each labelled with its item or sprint.
+- **Options**: two to six ways to fix it, one marked as recommended.
+- **Questions to settle**: only when there are some.
+- **Retro evidence**: how many points, from how many items, over which dates.
+
+The item also gets acceptance criteria, and an open question under **Decisions and questions** that asks which option to take. An Action item you raise by hand, or one made by `decide_retro_actions`, has none of this until someone writes it.
+
+### Put Action items on another project's backlog
+
+An analysis normally puts its Action items on the backlog of the project whose points it read. The agent can name another project, for example the one that owns a shared tool. You need to be a member of both. An Action item in another project has no theme and no row on Insights in the points' project, and its points count as actioned there.
+
+People see only what their membership allows:
+
+- On the Action item, you see the quoted points from projects you're in, and a line such as "2 more points are in a project you're not in."
+- On a retro, if you aren't in the Action item's project, the point's pin still shows the item's key and state, but the title reads "Action item in another project" and the sprint is left out.
+
+The description is text the agent wrote, and everyone in the Action item's project can read it, including its examples.
+
 ### Add points to an Action item that exists
 
 1. Choose **+ Action item** on the note.
@@ -129,6 +152,8 @@ The Action item quotes each point it covers and links back to it. Every ticked p
 3. Pick the open Action item from the **Action item** list. If none is open, the list says **No open action items**.
 4. Tick the points to add.
 5. Choose **Add points**.
+
+An analysis can also add its points to an Action item that already exists, including one made by hand, as long as it is not Removed. That item gets the new text as a comment. Its description, criteria, priority and tags stay as they were, and no question is asked.
 
 A point belongs to at most one live Action item. If every point is decided already, the dialog says there is nothing to cover.
 

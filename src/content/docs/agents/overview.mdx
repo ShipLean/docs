@@ -67,4 +67,4 @@ You can connect ShipLean to Claude Code, Claude Desktop, Claude on the web, or C
 
 Your profile lists active connections and lets you revoke one. See [authentication options](/agents/auth/) for the sign-in methods and [scopes and step-up](/agents/scopes/) for the permissions an agent receives.
 
-A different kind of agent runs in the cloud. ShipLean starts it when someone moves an item through a board transition that sends the item to an agent, and the item's Agent panel follows the session. See [cloud agent integration](/agents/cloud-agent-integration/).
+A different kind of agent runs in the cloud. ShipLean starts it when someone selects **Start agent** on an item or moves the item through a board transition that sends it to an agent, and the item's Agent panel follows the session. It runs through a receiver that speaks Linear's agent protocol ([cloud agent integration](/agents/cloud-agent-integration/)) or on [Cursor's cloud agents](/agents/cursor-cloud/). A Cursor agent reaches ShipLean over MCP with a limited token for its session, so it does not appear in your list of connected agents.
